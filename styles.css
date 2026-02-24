@@ -1,0 +1,45 @@
+/* ============================
+   Database Midterm Study Guide
+   Custom styles (non-Tailwind)
+   ============================ */
+
+/* ---------- Print ---------- */
+@media print {
+	.no-print { display: none !important; }
+	body      { background: white !important; }
+}
+
+/* ---------- Scrollbar ---------- */
+::-webkit-scrollbar       { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+.dark ::-webkit-scrollbar-thumb { background: #475569; }
+
+/* ---------- Sidebar nav links ---------- */
+.nav-link            { position: relative; transition: all .2s; }
+.nav-link:hover      { padding-left: 4px; }
+.nav-link.active     { font-weight: 600; }
+.nav-link.active::before {
+	content: '';
+	position: absolute;
+	left: -12px; top: 2px; bottom: 2px;
+	width: 3px; border-radius: 2px;
+	background: linear-gradient(to bottom, #6366f1, #8b5cf6);
+}
+
+/* ---------- Collapsible sections ---------- */
+.collapsible-body      { max-height: 0; overflow: hidden; transition: max-height .5s ease, opacity .3s ease; opacity: 0; }
+.collapsible-body.open { max-height: none; opacity: 1; }
+
+/* ---------- Quiz answer feedback ---------- */
+.answer-correct        { background: #dcfce7; border-color: #4ade80; }
+.answer-incorrect      { background: #fee2e2; border-color: #f87171; }
+.answer-missed         { background: #fef9c3; border-color: #facc15; }
+.dark .answer-correct   { background: #14532d; border-color: #22c55e; }
+.dark .answer-incorrect { background: #7f1d1d; border-color: #ef4444; }
+.dark .answer-missed    { background: #713f12; border-color: #eab308; }
+.answer-written         { background: #ede9fe; border-color: #a78bfa; }
+.dark .answer-written   { background: #2e1065; border-color: #7c3aed; }
+
+/* ---------- Code blocks ---------- */
+pre code { font-size: .85rem; line-height: 1.6; }

@@ -1,0 +1,1291 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Database Midterm Study Guide</title>
+	<meta name="description" content="Interactive database midterm study guide covering FDs, normal forms, and SQL." />
+	<script src="https://cdn.tailwindcss.com"></script>
+	<script>
+		tailwind.config = {
+			darkMode: 'class',
+			theme: {
+				extend: {
+					fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+					animation: {
+						'fade-in': 'fadeIn .4s ease-out',
+						'slide-up': 'slideUp .4s ease-out',
+					},
+					keyframes: {
+						fadeIn:  { from: { opacity: 0 }, to: { opacity: 1 } },
+						slideUp: { from: { opacity: 0, transform: 'translateY(12px)' }, to: { opacity: 1, transform: 'translateY(0)' } },
+					}
+				}
+			}
+		}
+	</script>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="bg-gray-50 dark:bg-gray-950 text-gray-800 dark:text-gray-200 leading-relaxed font-sans transition-colors duration-300">
+
+<!-- ===== HEADER ===== -->
+<header class="no-print sticky top-0 z-50 border-b border-gray-200/60 dark:border-gray-800/60 bg-white/70 dark:bg-gray-950/70 backdrop-blur-xl">
+	<div class="max-w-6xl mx-auto flex items-center justify-between px-5 py-3">
+		<div class="flex items-center gap-3">
+			<div class="hidden sm:flex items-center justify-center w-9 h-9 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 text-white font-bold text-sm shadow-lg shadow-indigo-500/25">DB</div>
+			<div>
+				<h1 class="text-base sm:text-lg font-bold bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-indigo-400 dark:to-purple-400 bg-clip-text text-transparent">Database Midterm Study Guide</h1>
+				<p class="text-[11px] text-gray-500 dark:text-gray-500 hidden sm:block">Spring 2026 &middot; Closed-Book Exam &middot; 5:00 &ndash; 6:15 PM</p>
+			</div>
+		</div>
+		<div class="flex items-center gap-2">
+			<button id="darkToggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition" title="Toggle dark mode">
+				<svg id="sunIcon" class="w-5 h-5 hidden dark:block text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"/></svg>
+				<svg id="moonIcon" class="w-5 h-5 block dark:hidden text-gray-600" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>
+			</button>
+			<button onclick="window.print()" class="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium bg-gray-100 dark:bg-gray-800 px-3 py-1.5 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition">
+				<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+				Print
+			</button>
+			<button id="navToggle" title="Toggle navigation" class="md:hidden p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition">
+				<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+			</button>
+		</div>
+	</div>
+</header>
+
+<!-- ===== LAYOUT ===== -->
+<div class="max-w-6xl mx-auto flex gap-0 md:gap-8 px-4 sm:px-6 py-6 sm:py-10">
+
+	<!-- SIDEBAR -->
+	<nav id="sidebar" class="no-print hidden md:block w-56 shrink-0">
+		<div class="sticky top-20 space-y-1">
+			<p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-600 mb-3 pl-3">On this page</p>
+			<a href="#exam-rules"   class="nav-link block px-3 py-1.5 text-sm rounded-md text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400">Exam Rules</a>
+			<a href="#checklist"    class="nav-link block px-3 py-1.5 text-sm rounded-md text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400">Topics Checklist</a>
+			<a href="#review"       class="nav-link block px-3 py-1.5 text-sm rounded-md text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400">Quick Review</a>
+			<div class="border-t border-gray-200 dark:border-gray-800 my-2"></div>
+			<a href="#fds"          class="nav-link block px-3 py-1.5 text-sm rounded-md text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400">Functional Dependencies</a>
+			<a href="#keys"         class="nav-link block px-3 py-1.5 text-sm rounded-md text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400">Keys &amp; Closure</a>
+			<a href="#normal-forms" class="nav-link block px-3 py-1.5 text-sm rounded-md text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400">Normal Forms</a>
+			<a href="#normalize"    class="nav-link block px-3 py-1.5 text-sm rounded-md text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400">Normalization Steps</a>
+			<a href="#sql"          class="nav-link block px-3 py-1.5 text-sm rounded-md text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400">SQL &amp; Subqueries</a>
+			<a href="#keywords"     class="nav-link block px-3 py-1.5 text-sm rounded-md text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400">SQL Keywords</a>
+			<div class="border-t border-gray-200 dark:border-gray-800 my-2"></div>
+			<a href="#quiz"         class="nav-link block px-3 py-1.5 text-sm font-medium rounded-md text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300">Mini Quiz</a>
+		</div>
+	</nav>
+
+	<!-- MAIN -->
+	<main class="flex-1 min-w-0 space-y-6">
+
+		<!-- ── EXAM RULES ── -->
+		<section id="exam-rules" class="relative overflow-hidden rounded-2xl border border-amber-200 dark:border-amber-800/50 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/30 p-6 animate-fade-in">
+			<div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-amber-200/40 dark:bg-amber-800/20 blur-2xl"></div>
+			<div class="flex items-start gap-3 mb-3">
+				<span class="flex items-center justify-center w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 text-xl shrink-0">&#9888;</span>
+				<div>
+					<h2 class="text-lg font-bold text-amber-900 dark:text-amber-200">Exam Day Rules</h2>
+					<p class="text-sm text-amber-800/70 dark:text-amber-300/60">Know these before you walk in.</p>
+				</div>
+			</div>
+			<div class="grid gap-3 sm:grid-cols-2">
+				<div class="flex items-start gap-2.5"><span class="mt-0.5 text-amber-500">&#10006;</span><p class="text-sm text-amber-900 dark:text-amber-200"><strong>Closed book</strong> &mdash; no notes, textbooks, devices, or outside resources.</p></div>
+				<div class="flex items-start gap-2.5"><span class="mt-0.5 text-amber-500">&#128336;</span><p class="text-sm text-amber-900 dark:text-amber-200"><strong>Time window</strong> &mdash; full class period, 5:00 &ndash; 6:15 PM.</p></div>
+				<div class="flex items-start gap-2.5"><span class="mt-0.5 text-amber-500">&#128196;</span><p class="text-sm text-amber-900 dark:text-amber-200"><strong>Paper exam</strong> &mdash; 2 sections: fill-in-the-blank + short answer / problems.</p></div>
+				<div class="flex items-start gap-2.5"><span class="mt-0.5 text-amber-500">&#128218;</span><p class="text-sm text-amber-900 dark:text-amber-200"><strong>Prep focus</strong> &mdash; use lecture notes and in-class materials.</p></div>
+			</div>
+		</section>
+
+		<!-- ── TOPICS CHECKLIST ── -->
+		<section id="checklist" class="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 animate-fade-in">
+			<h2 class="text-lg font-bold mb-1">Exam Topics Checklist</h2>
+			<p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Can you do each of these without notes? Check them off mentally.</p>
+			<div class="grid gap-4 lg:grid-cols-3">
+				<div class="rounded-xl border border-indigo-100 dark:border-indigo-900/50 bg-indigo-50/50 dark:bg-indigo-950/30 p-4">
+					<h3 class="font-semibold text-indigo-700 dark:text-indigo-300 flex items-center gap-2 mb-3">
+						<span class="w-6 h-6 rounded-md bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs font-bold">1</span>
+						FDs &amp; Closure
+					</h3>
+					<ul class="space-y-2 text-sm text-gray-700 dark:text-gray-300">
+						<li class="flex gap-2"><span class="text-indigo-400 mt-px">&#9679;</span><span>Define functional dependencies. <em class="text-gray-500">e.g. StudentID &rarr; StudentName</em></span></li>
+						<li class="flex gap-2"><span class="text-indigo-400 mt-px">&#9679;</span><span>Write FDs properly (<strong>X &rarr; Y</strong>). <em class="text-gray-500">e.g. CourseID, Section &rarr; Room</em></span></li>
+						<li class="flex gap-2"><span class="text-indigo-400 mt-px">&#9679;</span><span>Identify determinants &amp; dependents. <em class="text-gray-500">e.g. ZipCode &rarr; City</em></span></li>
+						<li class="flex gap-2"><span class="text-indigo-400 mt-px">&#9679;</span><span>Find FDs from tables + rules. <em class="text-gray-500">e.g. InstructorID &rarr; Office</em></span></li>
+						<li class="flex gap-2"><span class="text-indigo-400 mt-px">&#9679;</span><span>Use closure to find candidate keys. <em class="text-gray-500">e.g. A&#8314; = {A,B,C}</em></span></li>
+						<li class="flex gap-2"><span class="text-indigo-400 mt-px">&#9679;</span><span>Choose a primary key. <em class="text-gray-500">e.g. prefer StudentID over Email</em></span></li>
+						<li class="flex gap-2"><span class="text-indigo-400 mt-px">&#9679;</span><span>Identify essential attributes. <em class="text-gray-500">e.g. A in keys (A,B) and (A,C)</em></span></li>
+					</ul>
+				</div>
+				<div class="rounded-xl border border-emerald-100 dark:border-emerald-900/50 bg-emerald-50/50 dark:bg-emerald-950/30 p-4">
+					<h3 class="font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-2 mb-3">
+						<span class="w-6 h-6 rounded-md bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs font-bold">2</span>
+						Normal Forms
+					</h3>
+					<ul class="space-y-2 text-sm text-gray-700 dark:text-gray-300">
+						<li class="flex gap-2"><span class="text-emerald-400 mt-px">&#9679;</span><span>Know 1NF &ndash; 4NF + BCNF criteria. <em class="text-gray-500">e.g. repeating cols = fails 1NF</em></span></li>
+						<li class="flex gap-2"><span class="text-emerald-400 mt-px">&#9679;</span><span>Explain atomic values. <em class="text-gray-500">e.g. one phone per field, not a list</em></span></li>
+						<li class="flex gap-2"><span class="text-emerald-400 mt-px">&#9679;</span><span>Differentiate partial, transitive, MVD. <em class="text-gray-500">e.g. partial = depends on part of key</em></span></li>
+						<li class="flex gap-2"><span class="text-emerald-400 mt-px">&#9679;</span><span>Normalize into 1NF &rarr; 2NF &rarr; 3NF. <em class="text-gray-500">e.g. split Orders table</em></span></li>
+						<li class="flex gap-2"><span class="text-emerald-400 mt-px">&#9679;</span><span>Evaluate if a table meets a form. <em class="text-gray-500">e.g. no non-key &rarr; non-key = 3NF</em></span></li>
+					</ul>
+				</div>
+				<div class="rounded-xl border border-violet-100 dark:border-violet-900/50 bg-violet-50/50 dark:bg-violet-950/30 p-4">
+					<h3 class="font-semibold text-violet-700 dark:text-violet-300 flex items-center gap-2 mb-3">
+						<span class="w-6 h-6 rounded-md bg-violet-100 dark:bg-violet-900/50 text-violet-600 dark:text-violet-400 flex items-center justify-center text-xs font-bold">3</span>
+						SQL
+					</h3>
+					<ul class="space-y-2 text-sm text-gray-700 dark:text-gray-300">
+						<li class="flex gap-2"><span class="text-violet-400 mt-px">&#9679;</span><span>Define subqueries. <em class="text-gray-500">query inside a query</em></span></li>
+						<li class="flex gap-2"><span class="text-violet-400 mt-px">&#9679;</span><span>Use subqueries in SELECT, WHERE, HAVING.</span></li>
+						<li class="flex gap-2"><span class="text-violet-400 mt-px">&#9679;</span><span>Know HAVING, LIKE, IN, LIMIT, OFFSET. <em class="text-gray-500">e.g. WHERE name LIKE 'A%'</em></span></li>
+					</ul>
+				</div>
+			</div>
+		</section>
+
+		<!-- ── QUICK REVIEW ── -->
+		<section id="review" class="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 animate-fade-in">
+			<h2 class="text-lg font-bold mb-1">Quick Review Strategy</h2>
+			<p class="text-sm text-gray-500 dark:text-gray-400 mb-4">15 &ndash; 25 minute sprint: follow these three steps, then take the quiz.</p>
+			<div class="grid gap-3 sm:grid-cols-3">
+				<div class="rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-600 p-4 text-white shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 transition-shadow">
+					<p class="text-xs font-semibold uppercase tracking-wider text-indigo-200 mb-1">Step 1</p>
+					<p class="text-sm font-medium">Know the exam constraints and section format.</p>
+				</div>
+				<div class="rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 p-4 text-white shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/30 transition-shadow">
+					<p class="text-xs font-semibold uppercase tracking-wider text-emerald-200 mb-1">Step 2</p>
+					<p class="text-sm font-medium">Master FDs, closure, keys, and normal-form decisions.</p>
+				</div>
+				<div class="rounded-xl bg-gradient-to-br from-violet-500 to-violet-600 p-4 text-white shadow-lg shadow-violet-500/20 hover:shadow-violet-500/30 transition-shadow">
+					<p class="text-xs font-semibold uppercase tracking-wider text-violet-200 mb-1">Step 3</p>
+					<p class="text-sm font-medium">Review SQL subqueries + keywords, then grade yourself.</p>
+				</div>
+			</div>
+		</section>
+
+		<!-- ════════ SECTION: FDs ════════ -->
+		<section id="fds" class="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden animate-fade-in">
+			<button onclick="toggleSection('fds-body', this)" class="section-toggle w-full flex items-center justify-between p-6 text-left hover:bg-gray-50 dark:hover:bg-gray-800/50 transition">
+				<div class="flex items-center gap-3">
+					<span class="flex items-center justify-center w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 text-lg font-bold">1</span>
+					<div>
+						<h2 class="text-lg font-bold">Functional Dependencies &amp; Attribute Closure</h2>
+						<p class="text-sm text-gray-500 dark:text-gray-400">FDs, determinants, dependents, closure method</p>
+					</div>
+				</div>
+				<svg class="chevron w-5 h-5 text-gray-400 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+			</button>
+			<div id="fds-body" class="collapsible-body open">
+				<div class="px-6 pb-6 space-y-5 border-t border-gray-100 dark:border-gray-800 pt-5">
+
+					<div>
+						<h3 class="font-semibold text-base mb-2">What Are Functional Dependencies?</h3>
+						<p class="text-sm text-gray-700 dark:text-gray-300 mb-2">A <strong>functional dependency (FD)</strong> is a constraint between two sets of attributes in a relational table. We write <strong>X &rarr; Y</strong> and read it as &ldquo;X functionally determines Y.&rdquo;</p>
+						<ul class="text-sm text-gray-700 dark:text-gray-300 space-y-1 list-disc pl-5">
+							<li>If two rows share the same <strong>X</strong> value, they <em>must</em> share the same <strong>Y</strong> value.</li>
+							<li>Knowing <strong>X</strong> is enough to uniquely determine <strong>Y</strong>.</li>
+							<li>FDs come from business rules and real-world meaning &mdash; not coincidence in sample data.</li>
+						</ul>
+					</div>
+
+					<div class="rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40 p-4">
+						<h4 class="text-sm font-semibold text-indigo-700 dark:text-indigo-300 mb-1">&#128161; Everyday Analogy</h4>
+						<p class="text-sm text-gray-700 dark:text-gray-300">Your StudentID &rarr; your name. Once someone has your ID, they always get the same name. It holds for every student, every semester.</p>
+					</div>
+
+					<div>
+						<h4 class="font-semibold text-sm mb-2">Formal Examples</h4>
+						<div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
+							<table class="w-full text-sm">
+								<thead class="bg-gray-50 dark:bg-gray-800"><tr><th class="text-left p-3 font-medium">FD</th><th class="text-left p-3 font-medium">Plain-English Meaning</th></tr></thead>
+								<tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+									<tr><td class="p-3"><code class="text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 px-1.5 py-0.5 rounded text-xs font-mono">StudentID &rarr; StudentName</code></td><td class="p-3 text-gray-600 dark:text-gray-400">Each student ID maps to exactly one name.</td></tr>
+									<tr><td class="p-3"><code class="text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 px-1.5 py-0.5 rounded text-xs font-mono">CourseID, Section &rarr; Room</code></td><td class="p-3 text-gray-600 dark:text-gray-400">A specific course section meets in exactly one room.</td></tr>
+									<tr><td class="p-3"><code class="text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 px-1.5 py-0.5 rounded text-xs font-mono">ISBN &rarr; Title, Author</code></td><td class="p-3 text-gray-600 dark:text-gray-400">Every ISBN identifies one title and author.</td></tr>
+									<tr><td class="p-3"><code class="text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 px-1.5 py-0.5 rounded text-xs font-mono">ZipCode &rarr; City, State</code></td><td class="p-3 text-gray-600 dark:text-gray-400">A zip code belongs to one city and state.</td></tr>
+									<tr><td class="p-3"><code class="text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 px-1.5 py-0.5 rounded text-xs font-mono">EmployeeID &rarr; Dept</code></td><td class="p-3 text-gray-600 dark:text-gray-400">Each employee belongs to one department.</td></tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+
+					<div>
+						<h4 class="font-semibold text-sm mb-2">How to Write an FD Properly</h4>
+						<p class="text-sm text-gray-700 dark:text-gray-300 mb-2">Determinant on the left, dependent on the right, separated by &rarr;.</p>
+						<pre class="rounded-lg bg-gray-900 dark:bg-gray-950 text-gray-100 p-4 overflow-x-auto"><code>Determinant &rarr; Dependent
+StudentID   &rarr; StudentName
+CourseID, Section &rarr; Instructor, RoomNumber</code></pre>
+					</div>
+
+					<div class="rounded-xl bg-red-50 dark:bg-red-950/20 border border-red-100 dark:border-red-900/40 p-4">
+						<h4 class="text-sm font-semibold text-red-700 dark:text-red-300 mb-1">&#9888; What Is NOT an FD?</h4>
+						<ul class="text-sm text-gray-700 dark:text-gray-300 list-disc pl-5 space-y-1">
+							<li><strong>StudentName &rarr; StudentID</strong> &mdash; two students can share a name, so name does NOT determine ID.</li>
+							<li>A pattern that only holds in a small sample but not generally is NOT an FD.</li>
+						</ul>
+					</div>
+
+					<div>
+						<h3 class="font-semibold text-base mb-2">Determinant vs. Dependent</h3>
+						<p class="text-sm text-gray-700 dark:text-gray-300"><strong>Determinant</strong> &mdash; the left side (X): the attribute(s) that do the &ldquo;determining.&rdquo;</p>
+						<p class="text-sm text-gray-700 dark:text-gray-300"><strong>Dependent</strong> &mdash; the right side (Y): the attribute(s) whose value is determined.</p>
+						<p class="text-sm text-gray-500 dark:text-gray-400 mt-1"><em>Example:</em> In <code class="text-xs font-mono bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded">ZipCode &rarr; City</code>, ZipCode is the determinant and City is the dependent.</p>
+					</div>
+
+					<!-- ── FINDING FDs: DEEP DIVE ── -->
+					<div class="space-y-5">
+						<div>
+							<h3 class="font-semibold text-base mb-2">How to Find FDs from a Table &amp; Business Rules</h3>
+							<p class="text-sm text-gray-700 dark:text-gray-300 mb-3">On the exam you&rsquo;ll be given a table (or description) plus some business rules. Your job: list every functional dependency. Here&rsquo;s a repeatable method.</p>
+						</div>
+
+						<!-- Step-by-step method -->
+						<div class="rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40 p-4">
+							<h4 class="text-sm font-semibold text-indigo-700 dark:text-indigo-300 mb-2">&#128203; Step-by-Step Method</h4>
+							<ol class="text-sm text-gray-700 dark:text-gray-300 list-decimal pl-5 space-y-1.5">
+								<li><strong>Read the business rules first.</strong> Each rule that says &ldquo;one&rdquo; or &ldquo;unique&rdquo; or &ldquo;exactly one&rdquo; usually gives you an FD.</li>
+								<li><strong>Identify every attribute</strong> in the table (column names).</li>
+								<li><strong>For each attribute (or combination),</strong> ask: &ldquo;If I know this value, can I determine exactly one value of another attribute?&rdquo;</li>
+								<li><strong>Check the data for violations.</strong> If two rows have the same X but different Y, then X &rarr; Y does NOT hold.</li>
+								<li><strong>Don&rsquo;t forget composite determinants.</strong> Sometimes no single column determines Y, but a <em>combination</em> does.</li>
+								<li><strong>Write them all out</strong> in <code class="text-xs font-mono bg-white/60 dark:bg-gray-800 px-1 py-0.5 rounded">X &rarr; Y</code> form.</li>
+							</ol>
+						</div>
+
+						<!-- Worked Example 1: Full table -->
+						<div>
+							<h4 class="font-semibold text-sm mb-2">&#9989; Worked Example 1 &mdash; Student Enrollment Table</h4>
+							<p class="text-sm text-gray-500 dark:text-gray-400 mb-2">Consider this table and the business rules below it:</p>
+							<div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700 mb-3">
+								<table class="w-full text-sm">
+									<thead class="bg-gray-50 dark:bg-gray-800">
+										<tr>
+											<th class="text-left p-2.5 font-medium">StudentID</th>
+											<th class="text-left p-2.5 font-medium">StudentName</th>
+											<th class="text-left p-2.5 font-medium">CourseID</th>
+											<th class="text-left p-2.5 font-medium">CourseName</th>
+											<th class="text-left p-2.5 font-medium">Instructor</th>
+											<th class="text-left p-2.5 font-medium">Grade</th>
+										</tr>
+									</thead>
+									<tbody class="divide-y divide-gray-100 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+										<tr><td class="p-2.5">S101</td><td class="p-2.5">Alice</td><td class="p-2.5">CS201</td><td class="p-2.5">Databases</td><td class="p-2.5">Dr. Lee</td><td class="p-2.5">A</td></tr>
+										<tr><td class="p-2.5">S102</td><td class="p-2.5">Bob</td><td class="p-2.5">CS201</td><td class="p-2.5">Databases</td><td class="p-2.5">Dr. Lee</td><td class="p-2.5">B</td></tr>
+										<tr><td class="p-2.5">S101</td><td class="p-2.5">Alice</td><td class="p-2.5">CS301</td><td class="p-2.5">Networks</td><td class="p-2.5">Dr. Kim</td><td class="p-2.5">A</td></tr>
+										<tr><td class="p-2.5">S103</td><td class="p-2.5">Carol</td><td class="p-2.5">CS301</td><td class="p-2.5">Networks</td><td class="p-2.5">Dr. Kim</td><td class="p-2.5">B+</td></tr>
+									</tbody>
+								</table>
+							</div>
+
+							<div class="rounded-lg bg-gray-100 dark:bg-gray-800 p-3 mb-3">
+								<p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">Business Rules</p>
+								<ol class="text-sm text-gray-700 dark:text-gray-300 list-decimal pl-5 space-y-1">
+									<li>Each student has a <strong>unique StudentID</strong> and exactly one name.</li>
+									<li>Each course has a <strong>unique CourseID</strong> and exactly one course name.</li>
+									<li>Each course is taught by <strong>exactly one instructor</strong>.</li>
+									<li>A student receives <strong>one grade per course</strong>.</li>
+								</ol>
+							</div>
+
+							<div>
+								<p class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Translating each rule into FDs:</p>
+								<div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
+									<table class="w-full text-sm">
+										<thead class="bg-gray-50 dark:bg-gray-800"><tr><th class="text-left p-2.5 font-medium">Rule&nbsp;#</th><th class="text-left p-2.5 font-medium">Business Rule</th><th class="text-left p-2.5 font-medium">FD</th></tr></thead>
+										<tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+											<tr><td class="p-2.5 font-mono text-indigo-600 dark:text-indigo-400">1</td><td class="p-2.5 text-gray-600 dark:text-gray-400">Each StudentID &rarr; one name</td><td class="p-2.5"><code class="text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 px-1.5 py-0.5 rounded text-xs font-mono">StudentID &rarr; StudentName</code></td></tr>
+											<tr><td class="p-2.5 font-mono text-indigo-600 dark:text-indigo-400">2</td><td class="p-2.5 text-gray-600 dark:text-gray-400">Each CourseID &rarr; one course name</td><td class="p-2.5"><code class="text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 px-1.5 py-0.5 rounded text-xs font-mono">CourseID &rarr; CourseName</code></td></tr>
+											<tr><td class="p-2.5 font-mono text-indigo-600 dark:text-indigo-400">3</td><td class="p-2.5 text-gray-600 dark:text-gray-400">Each course &rarr; one instructor</td><td class="p-2.5"><code class="text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 px-1.5 py-0.5 rounded text-xs font-mono">CourseID &rarr; Instructor</code></td></tr>
+											<tr><td class="p-2.5 font-mono text-indigo-600 dark:text-indigo-400">4</td><td class="p-2.5 text-gray-600 dark:text-gray-400">One grade per student per course</td><td class="p-2.5"><code class="text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 px-1.5 py-0.5 rounded text-xs font-mono">StudentID, CourseID &rarr; Grade</code></td></tr>
+										</tbody>
+									</table>
+								</div>
+								<p class="text-sm text-gray-500 dark:text-gray-400 mt-2"><em>Notice Rule 4 needs a <strong>composite determinant</strong> &mdash; neither StudentID nor CourseID alone determines a grade.</em></p>
+							</div>
+						</div>
+
+						<!-- Worked Example 2: Employee table -->
+						<div>
+							<h4 class="font-semibold text-sm mb-2">&#9989; Worked Example 2 &mdash; Employee Table</h4>
+							<div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700 mb-3">
+								<table class="w-full text-sm">
+									<thead class="bg-gray-50 dark:bg-gray-800">
+										<tr>
+											<th class="text-left p-2.5 font-medium">EmpID</th>
+											<th class="text-left p-2.5 font-medium">EmpName</th>
+											<th class="text-left p-2.5 font-medium">DeptID</th>
+											<th class="text-left p-2.5 font-medium">DeptName</th>
+											<th class="text-left p-2.5 font-medium">ManagerID</th>
+										</tr>
+									</thead>
+									<tbody class="divide-y divide-gray-100 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+										<tr><td class="p-2.5">E1</td><td class="p-2.5">Ada</td><td class="p-2.5">D10</td><td class="p-2.5">Engineering</td><td class="p-2.5">E5</td></tr>
+										<tr><td class="p-2.5">E2</td><td class="p-2.5">Ben</td><td class="p-2.5">D20</td><td class="p-2.5">Marketing</td><td class="p-2.5">E6</td></tr>
+										<tr><td class="p-2.5">E3</td><td class="p-2.5">Cara</td><td class="p-2.5">D10</td><td class="p-2.5">Engineering</td><td class="p-2.5">E5</td></tr>
+									</tbody>
+								</table>
+							</div>
+							<div class="rounded-lg bg-gray-100 dark:bg-gray-800 p-3 mb-3">
+								<p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">Business Rules</p>
+								<ol class="text-sm text-gray-700 dark:text-gray-300 list-decimal pl-5 space-y-1">
+									<li>Each employee has a unique EmpID and one name.</li>
+									<li>Each employee belongs to <strong>exactly one department</strong>.</li>
+									<li>Each department has a unique DeptID, one name, and one manager.</li>
+								</ol>
+							</div>
+							<p class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">FDs found:</p>
+							<pre class="rounded-lg bg-gray-900 dark:bg-gray-950 text-gray-100 p-4 overflow-x-auto"><code><span class="text-gray-500">-- Rule 1: unique employee</span>
+EmpID &rarr; EmpName
+
+<span class="text-gray-500">-- Rule 2: one department per employee</span>
+EmpID &rarr; DeptID
+
+<span class="text-gray-500">-- Rule 3: department has one name and one manager</span>
+DeptID &rarr; DeptName
+DeptID &rarr; ManagerID
+
+<span class="text-gray-500">-- Combining Rules 1 &amp; 2:</span>
+EmpID &rarr; EmpName, DeptID</code></pre>
+							<p class="text-sm text-gray-500 dark:text-gray-400 mt-2"><em>Also note: EmpID &rarr; DeptID and DeptID &rarr; DeptName means EmpID <strong>transitively</strong> determines DeptName &mdash; that&rsquo;s a transitive dependency (violates 3NF).</em></p>
+						</div>
+
+						<!-- Verify with data tip -->
+						<div class="rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/40 p-4">
+							<h4 class="text-sm font-semibold text-amber-700 dark:text-amber-300 mb-1">&#128270; Verifying with Data</h4>
+							<p class="text-sm text-gray-700 dark:text-gray-300 mb-2">After writing FDs from business rules, <strong>double-check against the sample data</strong>:</p>
+							<ul class="text-sm text-gray-700 dark:text-gray-300 list-disc pl-5 space-y-1.5">
+								<li>Pick a proposed FD like <code class="text-xs font-mono bg-white/60 dark:bg-gray-800 px-1 py-0.5 rounded">DeptID &rarr; DeptName</code>.</li>
+								<li>Look at all rows where DeptID = D10. Is DeptName always &ldquo;Engineering&rdquo;? &check; Yes.</li>
+								<li>Look at DeptID = D20. Is DeptName always &ldquo;Marketing&rdquo;? &check; Yes.</li>
+								<li>If you ever found the <em>same</em> DeptID with <em>two different</em> DeptNames &rarr; the FD is <strong>invalid</strong>.</li>
+							</ul>
+						</div>
+
+						<!-- Common patterns cheat sheet -->
+						<div>
+							<h4 class="font-semibold text-sm mb-2">&#128161; Common Business-Rule-to-FD Patterns</h4>
+							<div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
+								<table class="w-full text-sm">
+									<thead class="bg-gray-50 dark:bg-gray-800">
+										<tr><th class="text-left p-2.5 font-medium">Business Rule Phrasing</th><th class="text-left p-2.5 font-medium">FD Pattern</th></tr>
+									</thead>
+									<tbody class="divide-y divide-gray-100 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+										<tr><td class="p-2.5">&ldquo;Each X has a unique Y&rdquo;</td><td class="p-2.5"><code class="text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 px-1.5 py-0.5 rounded text-xs font-mono">X &rarr; Y</code></td></tr>
+										<tr><td class="p-2.5">&ldquo;X belongs to exactly one Y&rdquo;</td><td class="p-2.5"><code class="text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 px-1.5 py-0.5 rounded text-xs font-mono">X &rarr; Y</code></td></tr>
+										<tr><td class="p-2.5">&ldquo;Each combination of X and Y has one Z&rdquo;</td><td class="p-2.5"><code class="text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 px-1.5 py-0.5 rounded text-xs font-mono">X, Y &rarr; Z</code></td></tr>
+										<tr><td class="p-2.5">&ldquo;Y is determined by X&rdquo;</td><td class="p-2.5"><code class="text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 px-1.5 py-0.5 rounded text-xs font-mono">X &rarr; Y</code></td></tr>
+										<tr><td class="p-2.5">&ldquo;No two rows share the same X&rdquo;</td><td class="p-2.5"><code class="text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 px-1.5 py-0.5 rounded text-xs font-mono">X &rarr; (all other attrs)</code> &mdash; X is a key</td></tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+
+						<!-- Common mistakes  -->
+						<div class="rounded-xl bg-red-50 dark:bg-red-950/20 border border-red-100 dark:border-red-900/40 p-4">
+							<h4 class="text-sm font-semibold text-red-700 dark:text-red-300 mb-1">&#9888; Common Mistakes When Finding FDs</h4>
+							<ul class="text-sm text-gray-700 dark:text-gray-300 list-disc pl-5 space-y-1.5">
+								<li><strong>Guessing from small data.</strong> 3 rows might accidentally look like Name &rarr; City, but a 4th row could break it. FDs come from <em>rules</em>, not coincidence.</li>
+								<li><strong>Forgetting composite keys.</strong> If no single attribute determines Grade, ask &ldquo;Do I need <em>two</em> attributes together?&rdquo;</li>
+								<li><strong>Reversing the arrow.</strong> StudentID &rarr; Name does NOT mean Name &rarr; StudentID (two students can share a name).</li>
+								<li><strong>Ignoring transitive chains.</strong> If A &rarr; B and B &rarr; C, don&rsquo;t forget that A transitively determines C.</li>
+							</ul>
+						</div>
+					</div>
+					<!-- ── END: FINDING FDs ── -->
+
+					<!-- ── ATTRIBUTE CLOSURE: DEEP DIVE ── -->
+					<div class="space-y-5">
+						<div>
+							<h3 class="font-semibold text-base mb-2">Attribute Closure &amp; Finding Candidate Keys</h3>
+							<p class="text-sm text-gray-700 dark:text-gray-300 mb-2">The <strong>attribute closure</strong> of a set of attributes X (written X&#8314;) is the full set of attributes that X can functionally determine, directly or transitively, using a given set of FDs.</p>
+							<p class="text-sm text-gray-700 dark:text-gray-300">If X&#8314; = <em>all attributes in the table</em>, then X is a <strong>superkey</strong>. If no proper subset of X also has that property, X is a <strong>candidate key</strong>.</p>
+						</div>
+
+						<!-- Algorithm box -->
+						<div class="rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40 p-4">
+							<h4 class="text-sm font-semibold text-indigo-700 dark:text-indigo-300 mb-2">&#128203; Closure Algorithm (3 Steps)</h4>
+							<ol class="text-sm text-gray-700 dark:text-gray-300 list-decimal pl-5 space-y-1.5">
+								<li><strong>Initialize:</strong> Set result = {the attributes you&rsquo;re testing}.</li>
+								<li><strong>Expand:</strong> For every FD <code class="text-xs font-mono bg-white/60 dark:bg-gray-800 px-1 py-0.5 rounded">A &rarr; B</code>, if A is already in the result, add B to the result.</li>
+								<li><strong>Repeat</strong> step 2 until the result stops growing. That final set is the <strong>closure</strong>.</li>
+							</ol>
+						</div>
+
+						<!-- Worked Example 1 -->
+						<div>
+							<h4 class="font-semibold text-sm mb-2">&#9989; Worked Example 1 &mdash; Simple Closure</h4>
+							<div class="rounded-lg bg-gray-100 dark:bg-gray-800 p-3 mb-3">
+								<p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">Given</p>
+								<p class="text-sm text-gray-700 dark:text-gray-300">Table <strong>R(A, B, C, D)</strong></p>
+								<p class="text-sm text-gray-700 dark:text-gray-300 mt-1">FDs: &nbsp; <code class="text-xs font-mono bg-white/60 dark:bg-gray-700 px-1.5 py-0.5 rounded">A &rarr; B</code> &nbsp; <code class="text-xs font-mono bg-white/60 dark:bg-gray-700 px-1.5 py-0.5 rounded">B &rarr; C</code> &nbsp; <code class="text-xs font-mono bg-white/60 dark:bg-gray-700 px-1.5 py-0.5 rounded">A &rarr; D</code></p>
+							</div>
+							<p class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Find A&#8314; (the closure of A):</p>
+							<div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700 mb-3">
+								<table class="w-full text-sm">
+									<thead class="bg-gray-50 dark:bg-gray-800"><tr><th class="text-left p-2.5 font-medium">Pass</th><th class="text-left p-2.5 font-medium">Result So Far</th><th class="text-left p-2.5 font-medium">FD Used</th><th class="text-left p-2.5 font-medium">Added</th></tr></thead>
+									<tbody class="divide-y divide-gray-100 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+										<tr><td class="p-2.5 font-mono">0</td><td class="p-2.5"><code class="text-indigo-600 dark:text-indigo-400 text-xs font-mono">{A}</code></td><td class="p-2.5 text-gray-400">&mdash; (start)</td><td class="p-2.5">&mdash;</td></tr>
+										<tr><td class="p-2.5 font-mono">1</td><td class="p-2.5"><code class="text-indigo-600 dark:text-indigo-400 text-xs font-mono">{A, B, D}</code></td><td class="p-2.5">A &rarr; B, A &rarr; D</td><td class="p-2.5 text-emerald-600 dark:text-emerald-400 font-medium">B, D</td></tr>
+										<tr><td class="p-2.5 font-mono">2</td><td class="p-2.5"><code class="text-indigo-600 dark:text-indigo-400 text-xs font-mono">{A, B, C, D}</code></td><td class="p-2.5">B &rarr; C</td><td class="p-2.5 text-emerald-600 dark:text-emerald-400 font-medium">C</td></tr>
+										<tr class="bg-emerald-50 dark:bg-emerald-950/20"><td class="p-2.5 font-mono">3</td><td class="p-2.5"><code class="text-indigo-600 dark:text-indigo-400 text-xs font-mono">{A, B, C, D}</code></td><td colspan="2" class="p-2.5 text-emerald-700 dark:text-emerald-300 font-semibold">No change &mdash; done!</td></tr>
+									</tbody>
+								</table>
+							</div>
+							<p class="text-sm text-gray-700 dark:text-gray-300"><strong>A&#8314; = {A, B, C, D}</strong> = all attributes &rArr; <strong>A is a candidate key</strong> (and since A is a single attribute, no proper subset exists, so it&rsquo;s minimal).</p>
+						</div>
+
+						<!-- Worked Example 2: Composite key -->
+						<div>
+							<h4 class="font-semibold text-sm mb-2">&#9989; Worked Example 2 &mdash; Composite Candidate Key</h4>
+							<div class="rounded-lg bg-gray-100 dark:bg-gray-800 p-3 mb-3">
+								<p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">Given</p>
+								<p class="text-sm text-gray-700 dark:text-gray-300">Table <strong>R(A, B, C, D, E)</strong></p>
+								<p class="text-sm text-gray-700 dark:text-gray-300 mt-1">FDs: &nbsp; <code class="text-xs font-mono bg-white/60 dark:bg-gray-700 px-1.5 py-0.5 rounded">A &rarr; B</code> &nbsp; <code class="text-xs font-mono bg-white/60 dark:bg-gray-700 px-1.5 py-0.5 rounded">C &rarr; D</code> &nbsp; <code class="text-xs font-mono bg-white/60 dark:bg-gray-700 px-1.5 py-0.5 rounded">A, C &rarr; E</code></p>
+							</div>
+
+							<p class="text-sm text-gray-700 dark:text-gray-300 mb-2">Let&rsquo;s try a few closures to find the key(s):</p>
+
+							<p class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Try A&#8314;:</p>
+							<pre class="rounded-lg bg-gray-900 dark:bg-gray-950 text-gray-100 p-4 overflow-x-auto mb-3"><code>Start:  {A}
+A &rarr; B:  {A, B}
+<span class="text-gray-500">-- No more FDs can fire (we don't have C)</span>
+<span class="text-amber-400">A&#8314; = {A, B}  &mdash;  NOT all attributes &rArr; A alone is not a key</span></code></pre>
+
+							<p class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Try C&#8314;:</p>
+							<pre class="rounded-lg bg-gray-900 dark:bg-gray-950 text-gray-100 p-4 overflow-x-auto mb-3"><code>Start:  {C}
+C &rarr; D:  {C, D}
+<span class="text-gray-500">-- No more FDs can fire (we don't have A)</span>
+<span class="text-amber-400">C&#8314; = {C, D}  &mdash;  NOT all attributes &rArr; C alone is not a key</span></code></pre>
+
+							<p class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Try {A, C}&#8314;:</p>
+							<pre class="rounded-lg bg-gray-900 dark:bg-gray-950 text-gray-100 p-4 overflow-x-auto mb-3"><code>Start:     {A, C}
+A &rarr; B:    {A, B, C}
+C &rarr; D:    {A, B, C, D}
+A,C &rarr; E:  {A, B, C, D, E}
+<span class="text-emerald-400">{A, C}&#8314; = {A, B, C, D, E} = ALL attributes &rArr; {A, C} is a superkey!</span></code></pre>
+
+							<p class="text-sm text-gray-700 dark:text-gray-300 mb-2">Is it <strong>minimal</strong>? We already showed A&#8314; and C&#8314; don&rsquo;t cover all attributes, so neither subset works alone. &rArr; <strong>{A, C} is a candidate key.</strong></p>
+						</div>
+
+						<!-- Worked Example 3: Multiple candidate keys -->
+						<div>
+							<h4 class="font-semibold text-sm mb-2">&#9989; Worked Example 3 &mdash; Multiple Candidate Keys</h4>
+							<div class="rounded-lg bg-gray-100 dark:bg-gray-800 p-3 mb-3">
+								<p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">Given</p>
+								<p class="text-sm text-gray-700 dark:text-gray-300">Table <strong>R(A, B, C, D)</strong></p>
+								<p class="text-sm text-gray-700 dark:text-gray-300 mt-1">FDs: &nbsp; <code class="text-xs font-mono bg-white/60 dark:bg-gray-700 px-1.5 py-0.5 rounded">A &rarr; B, C, D</code> &nbsp; <code class="text-xs font-mono bg-white/60 dark:bg-gray-700 px-1.5 py-0.5 rounded">B &rarr; A, C, D</code></p>
+							</div>
+
+							<p class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">A&#8314;:</p>
+							<pre class="rounded-lg bg-gray-900 dark:bg-gray-950 text-gray-100 p-4 overflow-x-auto mb-2"><code>Start:       {A}
+A &rarr; B,C,D:  {A, B, C, D}  =  ALL
+<span class="text-emerald-400">A&#8314; = {A, B, C, D} &rArr; A is a candidate key</span></code></pre>
+
+							<p class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">B&#8314;:</p>
+							<pre class="rounded-lg bg-gray-900 dark:bg-gray-950 text-gray-100 p-4 overflow-x-auto mb-2"><code>Start:       {B}
+B &rarr; A,C,D:  {A, B, C, D}  =  ALL
+<span class="text-emerald-400">B&#8314; = {A, B, C, D} &rArr; B is a candidate key</span></code></pre>
+
+							<p class="text-sm text-gray-700 dark:text-gray-300"><strong>Two candidate keys: {A} and {B}.</strong> You&rsquo;d pick one as the primary key (e.g., A if it&rsquo;s an ID). Both A and B are <strong>prime attributes</strong> (they appear in at least one candidate key).</p>
+						</div>
+
+						<!-- Strategy box -->
+						<div class="rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40 p-4">
+							<h4 class="text-sm font-semibold text-indigo-700 dark:text-indigo-300 mb-2">&#127919; Strategy: Systematic Way to Find All Candidate Keys</h4>
+							<ol class="text-sm text-gray-700 dark:text-gray-300 list-decimal pl-5 space-y-1.5">
+								<li><strong>Find attributes that never appear on the right side</strong> of any FD. These <em>must</em> be part of every key (they&rsquo;re essential).</li>
+								<li><strong>Start with those essential attributes</strong> and compute their closure.</li>
+								<li>If the closure covers everything, you have a candidate key. If not, <strong>try adding one more attribute at a time</strong> and recompute.</li>
+								<li>Repeat to discover if there are other minimal combinations that also work.</li>
+							</ol>
+							<p class="text-sm text-gray-500 dark:text-gray-400 mt-2"><em>Tip:</em> Attributes that appear <strong>only on the right</strong> and <strong>never on the left</strong> can never be part of a candidate key.</p>
+						</div>
+
+						<!-- Worked Example 4: Strategy in action -->
+						<div>
+							<h4 class="font-semibold text-sm mb-2">&#9989; Worked Example 4 &mdash; Strategy in Action</h4>
+							<div class="rounded-lg bg-gray-100 dark:bg-gray-800 p-3 mb-3">
+								<p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">Given</p>
+								<p class="text-sm text-gray-700 dark:text-gray-300">Table <strong>R(A, B, C, D, E, F)</strong></p>
+								<p class="text-sm text-gray-700 dark:text-gray-300 mt-1">FDs: &nbsp; <code class="text-xs font-mono bg-white/60 dark:bg-gray-700 px-1.5 py-0.5 rounded">A &rarr; B</code> &nbsp; <code class="text-xs font-mono bg-white/60 dark:bg-gray-700 px-1.5 py-0.5 rounded">C &rarr; D</code> &nbsp; <code class="text-xs font-mono bg-white/60 dark:bg-gray-700 px-1.5 py-0.5 rounded">E &rarr; F</code> &nbsp; <code class="text-xs font-mono bg-white/60 dark:bg-gray-700 px-1.5 py-0.5 rounded">A, C, E &rarr; B, D, F</code></p>
+							</div>
+
+							<p class="text-sm text-gray-700 dark:text-gray-300 mb-1"><strong>Step 1 &mdash;</strong> Which attributes <em>never</em> appear on the right side of any FD?</p>
+							<p class="text-sm text-gray-600 dark:text-gray-400 mb-1 pl-4">Right-side attributes: B, D, F. &nbsp; Left-only: <strong>A, C, E</strong>.</p>
+							<p class="text-sm text-gray-700 dark:text-gray-300 mb-1"><strong>Step 2 &mdash;</strong> Compute {A, C, E}&#8314;:</p>
+							<pre class="rounded-lg bg-gray-900 dark:bg-gray-950 text-gray-100 p-4 overflow-x-auto mb-2"><code>Start:     {A, C, E}
+A &rarr; B:    {A, B, C, E}
+C &rarr; D:    {A, B, C, D, E}
+E &rarr; F:    {A, B, C, D, E, F}
+<span class="text-emerald-400">{A, C, E}&#8314; = ALL &rArr; {A, C, E} is a superkey</span></code></pre>
+							<p class="text-sm text-gray-700 dark:text-gray-300 mb-1"><strong>Step 3 &mdash;</strong> Is it minimal? Can we drop any one of A, C, or E?</p>
+							<pre class="rounded-lg bg-gray-900 dark:bg-gray-950 text-gray-100 p-4 overflow-x-auto mb-2"><code><span class="text-amber-400">{C, E}&#8314;</span> = {C, D, E, F}          <span class="text-gray-500">&mdash; missing A, B &rArr; not a key</span>
+<span class="text-amber-400">{A, E}&#8314;</span> = {A, B, E, F}          <span class="text-gray-500">&mdash; missing C, D &rArr; not a key</span>
+<span class="text-amber-400">{A, C}&#8314;</span> = {A, B, C, D}          <span class="text-gray-500">&mdash; missing E, F &rArr; not a key</span></code></pre>
+							<p class="text-sm text-gray-700 dark:text-gray-300">None of the two-attribute subsets work &rArr; <strong>{A, C, E} is the (only) candidate key.</strong></p>
+						</div>
+
+						<!-- Common mistakes -->
+						<div class="rounded-xl bg-red-50 dark:bg-red-950/20 border border-red-100 dark:border-red-900/40 p-4">
+							<h4 class="text-sm font-semibold text-red-700 dark:text-red-300 mb-1">&#9888; Common Closure Mistakes</h4>
+							<ul class="text-sm text-gray-700 dark:text-gray-300 list-disc pl-5 space-y-1.5">
+								<li><strong>Stopping too early.</strong> Always keep looping until no new attributes are added. A second or third pass can reveal new FDs that now fire.</li>
+								<li><strong>Forgetting composite left sides.</strong> If the FD is <code class="text-xs font-mono bg-white/60 dark:bg-gray-800 px-1 py-0.5 rounded">A, C &rarr; E</code>, it doesn&rsquo;t fire until <em>both</em> A and C are in the closure.</li>
+								<li><strong>Declaring a superkey as the candidate key.</strong> Always check whether a smaller subset also covers everything &mdash; the candidate key must be <em>minimal</em>.</li>
+							</ul>
+						</div>
+					</div>
+					<!-- ── END: ATTRIBUTE CLOSURE ── -->
+				</div>
+			</div>
+		</section>
+
+		<!-- ════════ SECTION: KEYS ════════ -->
+		<section id="keys" class="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden animate-fade-in">
+			<button onclick="toggleSection('keys-body', this)" class="section-toggle w-full flex items-center justify-between p-6 text-left hover:bg-gray-50 dark:hover:bg-gray-800/50 transition">
+				<div class="flex items-center gap-3">
+					<span class="flex items-center justify-center w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 text-lg font-bold">&#128273;</span>
+					<div>
+						<h2 class="text-lg font-bold">Candidate Keys, Primary Key, Essential Attributes</h2>
+						<p class="text-sm text-gray-500 dark:text-gray-400">Choosing and evaluating keys</p>
+					</div>
+				</div>
+				<svg class="chevron w-5 h-5 text-gray-400 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+			</button>
+			<div id="keys-body" class="collapsible-body open">
+				<div class="px-6 pb-6 space-y-5 border-t border-gray-100 dark:border-gray-800 pt-5">
+
+					<!-- Definitions -->
+					<div class="text-sm text-gray-700 dark:text-gray-300 space-y-2">
+						<p><strong>Superkey:</strong> any set of attributes whose closure equals all attributes. May include extra, unnecessary attributes.</p>
+						<p><strong>Candidate key:</strong> a <em>minimal</em> superkey &mdash; removing any single attribute from it would cause it to no longer be a superkey.</p>
+						<p><strong>Primary key:</strong> the candidate key you choose. Should be stable, minimal, and preferably numeric.</p>
+						<p><strong>Prime attribute:</strong> an attribute that appears in <em>at least one</em> candidate key.</p>
+						<p><strong>Essential attribute:</strong> an attribute that appears in <em>every</em> candidate key &mdash; it must be part of any primary key you choose.</p>
+					</div>
+
+					<!-- Quick reference table -->
+					<div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
+						<table class="w-full text-sm">
+							<thead class="bg-gray-50 dark:bg-gray-800"><tr><th class="text-left p-2.5 font-medium">Term</th><th class="text-left p-2.5 font-medium">Can have extras?</th><th class="text-left p-2.5 font-medium">Example (R = {A, B, C, D}; key = {A, B})</th></tr></thead>
+							<tbody class="divide-y divide-gray-100 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+								<tr><td class="p-2.5 font-medium">Superkey</td><td class="p-2.5">Yes</td><td class="p-2.5">{A, B}, {A, B, C}, {A, B, C, D}</td></tr>
+								<tr><td class="p-2.5 font-medium">Candidate key</td><td class="p-2.5">No &mdash; must be minimal</td><td class="p-2.5">{A, B}</td></tr>
+								<tr><td class="p-2.5 font-medium">Primary key</td><td class="p-2.5">No &mdash; chosen candidate key</td><td class="p-2.5">{A, B} (underlined in schema)</td></tr>
+							</tbody>
+						</table>
+					</div>
+
+					<!-- Essential attributes example -->
+					<div class="rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40 p-4">
+						<h4 class="text-sm font-semibold text-indigo-700 dark:text-indigo-300 mb-2">&#128161; Essential Attributes Example</h4>
+						<p class="text-sm text-gray-700 dark:text-gray-300 mb-1">Suppose a table has two candidate keys: <strong>{A, B}</strong> and <strong>{A, C}</strong>.</p>
+						<ul class="text-sm text-gray-700 dark:text-gray-300 list-disc pl-5 space-y-1">
+							<li><strong>A</strong> appears in <em>both</em> keys &rArr; A is <strong>essential</strong>.</li>
+							<li><strong>B</strong> appears only in {A, B} &rArr; B is prime, but <strong>not essential</strong>.</li>
+							<li><strong>C</strong> appears only in {A, C} &rArr; C is prime, but <strong>not essential</strong>.</li>
+						</ul>
+					</div>
+
+					<!-- Choosing a PK -->
+					<div>
+						<h4 class="font-semibold text-sm mb-2">Choosing a Primary Key from Candidate Keys</h4>
+						<ul class="text-sm text-gray-700 dark:text-gray-300 list-disc pl-5 space-y-1">
+							<li>Prefer <strong>fewer attributes</strong> (simpler joins).</li>
+							<li>Prefer <strong>numeric / auto-increment</strong> over text (faster indexing).</li>
+							<li>Prefer <strong>stable values</strong> that won&rsquo;t change (StudentID &gt; Email).</li>
+							<li>Avoid using <strong>nullable attributes</strong> as primary key.</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- ════════ SECTION: NORMAL FORMS ════════ -->
+		<section id="normal-forms" class="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden animate-fade-in">
+			<button onclick="toggleSection('nf-body', this)" class="section-toggle w-full flex items-center justify-between p-6 text-left hover:bg-gray-50 dark:hover:bg-gray-800/50 transition">
+				<div class="flex items-center gap-3">
+					<span class="flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 text-lg font-bold">2</span>
+					<div>
+						<h2 class="text-lg font-bold">Normal Forms</h2>
+						<p class="text-sm text-gray-500 dark:text-gray-400">1NF through 4NF + BCNF, dependency types</p>
+					</div>
+				</div>
+				<svg class="chevron w-5 h-5 text-gray-400 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+			</button>
+			<div id="nf-body" class="collapsible-body open">
+				<div class="px-6 pb-6 space-y-5 border-t border-gray-100 dark:border-gray-800 pt-5">
+
+					<!-- ── 1NF ── -->
+					<div class="rounded-xl border border-emerald-100 dark:border-emerald-900/40 bg-emerald-50/50 dark:bg-emerald-950/20 p-4 space-y-3">
+						<h3 class="font-semibold text-emerald-700 dark:text-emerald-300 mb-1">First Normal Form (1NF)</h3>
+						<p class="text-sm text-gray-700 dark:text-gray-300"><strong>Rule:</strong> Every column value must be <strong>atomic</strong> (single, indivisible). No repeating groups, no lists, no sets inside a cell. Each row must be unique.</p>
+
+						<p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">&#10060; Violates 1NF</p>
+						<div class="overflow-x-auto rounded-lg border border-red-200 dark:border-red-900/40">
+							<table class="w-full text-sm">
+								<thead class="bg-red-50 dark:bg-red-950/20"><tr><th class="text-left p-2.5 font-medium">StudentID</th><th class="text-left p-2.5 font-medium">Name</th><th class="text-left p-2.5 font-medium">PhoneNumbers</th></tr></thead>
+								<tbody class="divide-y divide-gray-100 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+									<tr><td class="p-2.5">S101</td><td class="p-2.5">Alice</td><td class="p-2.5 text-red-600 dark:text-red-400 font-medium">555-1234, 555-5678</td></tr>
+									<tr><td class="p-2.5">S102</td><td class="p-2.5">Bob</td><td class="p-2.5 text-red-600 dark:text-red-400 font-medium">555-9999</td></tr>
+								</tbody>
+							</table>
+						</div>
+						<p class="text-sm text-gray-500 dark:text-gray-400"><em>Problem:</em> Alice has two phone numbers crammed into one cell &mdash; that&rsquo;s not atomic.</p>
+
+						<p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mt-2">&#9989; Fixed &mdash; in 1NF</p>
+						<div class="overflow-x-auto rounded-lg border border-emerald-200 dark:border-emerald-900/40">
+							<table class="w-full text-sm">
+								<thead class="bg-emerald-50 dark:bg-emerald-950/20"><tr><th class="text-left p-2.5 font-medium">StudentID</th><th class="text-left p-2.5 font-medium">Name</th><th class="text-left p-2.5 font-medium">Phone</th></tr></thead>
+								<tbody class="divide-y divide-gray-100 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+									<tr><td class="p-2.5">S101</td><td class="p-2.5">Alice</td><td class="p-2.5">555-1234</td></tr>
+									<tr><td class="p-2.5">S101</td><td class="p-2.5">Alice</td><td class="p-2.5">555-5678</td></tr>
+									<tr><td class="p-2.5">S102</td><td class="p-2.5">Bob</td><td class="p-2.5">555-9999</td></tr>
+								</tbody>
+							</table>
+						</div>
+						<p class="text-sm text-gray-500 dark:text-gray-400"><em>Each cell now has exactly one value. (You could also create a separate StudentPhones table.)</em></p>
+
+						<div class="rounded-lg bg-emerald-100/60 dark:bg-emerald-900/20 p-3 mt-1">
+							<p class="text-sm text-gray-700 dark:text-gray-300"><strong>Quick test:</strong> Look at every cell &mdash; does any cell contain a comma-separated list, a set of values, or a &ldquo;Phone1 / Phone2&rdquo; pair of columns? If yes &rarr; <span class="text-red-600 dark:text-red-400 font-semibold">fails 1NF</span>.</p>
+						</div>
+					</div>
+
+					<!-- ── 2NF ── -->
+					<div class="rounded-xl border border-emerald-100 dark:border-emerald-900/40 bg-emerald-50/50 dark:bg-emerald-950/20 p-4 space-y-3">
+						<h3 class="font-semibold text-emerald-700 dark:text-emerald-300 mb-1">Second Normal Form (2NF)</h3>
+						<p class="text-sm text-gray-700 dark:text-gray-300"><strong>Rule:</strong> Must be in 1NF, <strong>and</strong> no <strong>partial dependency</strong> &mdash; every non-key attribute must depend on the <em>entire</em> primary key, not just part of it.</p>
+						<p class="text-sm text-gray-500 dark:text-gray-400"><em>Only matters when the primary key is composite (2+ columns). A single-column PK table in 1NF is automatically in 2NF.</em></p>
+
+						<p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">&#10060; Violates 2NF</p>
+						<div class="overflow-x-auto rounded-lg border border-red-200 dark:border-red-900/40">
+							<table class="w-full text-sm">
+								<thead class="bg-red-50 dark:bg-red-950/20"><tr><th class="text-left p-2.5 font-medium"><u>StudentID</u></th><th class="text-left p-2.5 font-medium"><u>CourseID</u></th><th class="text-left p-2.5 font-medium">CourseName</th><th class="text-left p-2.5 font-medium">Grade</th></tr></thead>
+								<tbody class="divide-y divide-gray-100 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+									<tr><td class="p-2.5">S101</td><td class="p-2.5">CS201</td><td class="p-2.5 text-red-600 dark:text-red-400">Databases</td><td class="p-2.5">A</td></tr>
+									<tr><td class="p-2.5">S102</td><td class="p-2.5">CS201</td><td class="p-2.5 text-red-600 dark:text-red-400">Databases</td><td class="p-2.5">B</td></tr>
+									<tr><td class="p-2.5">S101</td><td class="p-2.5">CS301</td><td class="p-2.5 text-red-600 dark:text-red-400">Networks</td><td class="p-2.5">A</td></tr>
+								</tbody>
+							</table>
+						</div>
+						<p class="text-sm text-gray-700 dark:text-gray-300">PK = <strong>{StudentID, CourseID}</strong></p>
+						<ul class="text-sm text-gray-700 dark:text-gray-300 list-disc pl-5 space-y-1">
+							<li><code class="text-xs font-mono bg-white/60 dark:bg-gray-800 px-1 py-0.5 rounded">CourseID &rarr; CourseName</code> &mdash; CourseName depends on <em>only part</em> of the key (just CourseID). That&rsquo;s a <strong>partial dependency</strong>.</li>
+							<li><code class="text-xs font-mono bg-white/60 dark:bg-gray-800 px-1 py-0.5 rounded">StudentID, CourseID &rarr; Grade</code> &mdash; Grade depends on the <em>full</em> key &check;.</li>
+						</ul>
+
+						<p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mt-2">&#9989; Fixed &mdash; in 2NF (split into two tables)</p>
+						<div class="grid gap-3 sm:grid-cols-2">
+							<div>
+								<p class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 mb-1">Enrollments</p>
+								<div class="overflow-x-auto rounded-lg border border-emerald-200 dark:border-emerald-900/40">
+									<table class="w-full text-sm">
+										<thead class="bg-emerald-50 dark:bg-emerald-950/20"><tr><th class="p-2 text-left font-medium"><u>StudentID</u></th><th class="p-2 text-left font-medium"><u>CourseID</u></th><th class="p-2 text-left font-medium">Grade</th></tr></thead>
+										<tbody class="divide-y divide-gray-100 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+											<tr><td class="p-2">S101</td><td class="p-2">CS201</td><td class="p-2">A</td></tr>
+											<tr><td class="p-2">S102</td><td class="p-2">CS201</td><td class="p-2">B</td></tr>
+											<tr><td class="p-2">S101</td><td class="p-2">CS301</td><td class="p-2">A</td></tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+							<div>
+								<p class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 mb-1">Courses</p>
+								<div class="overflow-x-auto rounded-lg border border-emerald-200 dark:border-emerald-900/40">
+									<table class="w-full text-sm">
+										<thead class="bg-emerald-50 dark:bg-emerald-950/20"><tr><th class="p-2 text-left font-medium"><u>CourseID</u></th><th class="p-2 text-left font-medium">CourseName</th></tr></thead>
+										<tbody class="divide-y divide-gray-100 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+											<tr><td class="p-2">CS201</td><td class="p-2">Databases</td></tr>
+											<tr><td class="p-2">CS301</td><td class="p-2">Networks</td></tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+						<p class="text-sm text-gray-500 dark:text-gray-400"><em>CourseName now lives in the Courses table where it depends on the full key (CourseID).</em></p>
+
+						<div class="rounded-lg bg-emerald-100/60 dark:bg-emerald-900/20 p-3 mt-1">
+							<p class="text-sm text-gray-700 dark:text-gray-300"><strong>Quick test:</strong> Is the PK composite? If yes, does any non-key column depend on only <em>part</em> of that key? If so &rarr; <span class="text-red-600 dark:text-red-400 font-semibold">fails 2NF</span>.</p>
+						</div>
+					</div>
+
+					<!-- ── 3NF ── -->
+					<div class="rounded-xl border border-emerald-100 dark:border-emerald-900/40 bg-emerald-50/50 dark:bg-emerald-950/20 p-4 space-y-3">
+						<h3 class="font-semibold text-emerald-700 dark:text-emerald-300 mb-1">Third Normal Form (3NF)</h3>
+						<p class="text-sm text-gray-700 dark:text-gray-300"><strong>Rule:</strong> Must be in 2NF, <strong>and</strong> no <strong>transitive dependency</strong> &mdash; no non-key attribute should determine another non-key attribute.</p>
+
+						<p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">&#10060; Violates 3NF</p>
+						<div class="overflow-x-auto rounded-lg border border-red-200 dark:border-red-900/40">
+							<table class="w-full text-sm">
+								<thead class="bg-red-50 dark:bg-red-950/20"><tr><th class="text-left p-2.5 font-medium"><u>EmpID</u></th><th class="text-left p-2.5 font-medium">EmpName</th><th class="text-left p-2.5 font-medium">DeptID</th><th class="text-left p-2.5 font-medium">DeptName</th></tr></thead>
+								<tbody class="divide-y divide-gray-100 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+									<tr><td class="p-2.5">E1</td><td class="p-2.5">Ada</td><td class="p-2.5">D10</td><td class="p-2.5 text-red-600 dark:text-red-400">Engineering</td></tr>
+									<tr><td class="p-2.5">E2</td><td class="p-2.5">Ben</td><td class="p-2.5">D20</td><td class="p-2.5 text-red-600 dark:text-red-400">Marketing</td></tr>
+									<tr><td class="p-2.5">E3</td><td class="p-2.5">Cara</td><td class="p-2.5">D10</td><td class="p-2.5 text-red-600 dark:text-red-400">Engineering</td></tr>
+								</tbody>
+							</table>
+						</div>
+						<p class="text-sm text-gray-700 dark:text-gray-300">PK = <strong>EmpID</strong>. FDs include:</p>
+						<ul class="text-sm text-gray-700 dark:text-gray-300 list-disc pl-5 space-y-1">
+							<li><code class="text-xs font-mono bg-white/60 dark:bg-gray-800 px-1 py-0.5 rounded">EmpID &rarr; DeptID</code> (non-key depends on key &check;)</li>
+							<li><code class="text-xs font-mono bg-white/60 dark:bg-gray-800 px-1 py-0.5 rounded">DeptID &rarr; DeptName</code> (non-key determines non-key &#10060;)</li>
+						</ul>
+						<p class="text-sm text-gray-700 dark:text-gray-300">The chain <strong>EmpID &rarr; DeptID &rarr; DeptName</strong> is a <strong>transitive dependency</strong>. DeptName doesn&rsquo;t depend directly on the key &mdash; it only gets there through DeptID.</p>
+
+						<p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mt-2">&#9989; Fixed &mdash; in 3NF (split into two tables)</p>
+						<div class="grid gap-3 sm:grid-cols-2">
+							<div>
+								<p class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 mb-1">Employees</p>
+								<div class="overflow-x-auto rounded-lg border border-emerald-200 dark:border-emerald-900/40">
+									<table class="w-full text-sm">
+										<thead class="bg-emerald-50 dark:bg-emerald-950/20"><tr><th class="p-2 text-left font-medium"><u>EmpID</u></th><th class="p-2 text-left font-medium">EmpName</th><th class="p-2 text-left font-medium">DeptID</th></tr></thead>
+										<tbody class="divide-y divide-gray-100 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+											<tr><td class="p-2">E1</td><td class="p-2">Ada</td><td class="p-2">D10</td></tr>
+											<tr><td class="p-2">E2</td><td class="p-2">Ben</td><td class="p-2">D20</td></tr>
+											<tr><td class="p-2">E3</td><td class="p-2">Cara</td><td class="p-2">D10</td></tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+							<div>
+								<p class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 mb-1">Departments</p>
+								<div class="overflow-x-auto rounded-lg border border-emerald-200 dark:border-emerald-900/40">
+									<table class="w-full text-sm">
+										<thead class="bg-emerald-50 dark:bg-emerald-950/20"><tr><th class="p-2 text-left font-medium"><u>DeptID</u></th><th class="p-2 text-left font-medium">DeptName</th></tr></thead>
+										<tbody class="divide-y divide-gray-100 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+											<tr><td class="p-2">D10</td><td class="p-2">Engineering</td></tr>
+											<tr><td class="p-2">D20</td><td class="p-2">Marketing</td></tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+						<p class="text-sm text-gray-500 dark:text-gray-400"><em>DeptName now lives in the Departments table where it depends directly on DeptID (its own key).</em></p>
+
+						<div class="rounded-lg bg-emerald-100/60 dark:bg-emerald-900/20 p-3 mt-1">
+							<p class="text-sm text-gray-700 dark:text-gray-300"><strong>Quick test:</strong> Are there any FDs where a <em>non-key</em> attribute determines another <em>non-key</em> attribute? If so &rarr; <span class="text-red-600 dark:text-red-400 font-semibold">fails 3NF</span>.</p>
+						</div>
+					</div>
+
+					<!-- ── BCNF ── -->
+					<div class="rounded-xl border border-emerald-100 dark:border-emerald-900/40 bg-emerald-50/50 dark:bg-emerald-950/20 p-4 space-y-3">
+						<h3 class="font-semibold text-emerald-700 dark:text-emerald-300 mb-1">Boyce-Codd Normal Form (BCNF)</h3>
+						<p class="text-sm text-gray-700 dark:text-gray-300"><strong>Rule:</strong> For <em>every</em> non-trivial FD <code class="text-xs font-mono bg-white/60 dark:bg-gray-800 px-1 py-0.5 rounded">X &rarr; Y</code>, X must be a <strong>superkey</strong>.</p>
+						<p class="text-sm text-gray-500 dark:text-gray-400">BCNF is stricter than 3NF. Most of the time they&rsquo;re the same, but BCNF catches a rare edge case where a <em>prime</em> attribute depends on a non-superkey.</p>
+
+						<p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">&#10060; In 3NF but violates BCNF</p>
+						<div class="rounded-lg bg-gray-100 dark:bg-gray-800 p-3 mb-1">
+							<p class="text-sm text-gray-700 dark:text-gray-300">Table <strong>R(<u>Student</u>, <u>Course</u>, Instructor)</strong></p>
+							<p class="text-sm text-gray-700 dark:text-gray-300 mt-1">FDs:</p>
+							<ul class="text-sm text-gray-700 dark:text-gray-300 list-disc pl-5 space-y-1">
+								<li><code class="text-xs font-mono bg-white/60 dark:bg-gray-700 px-1.5 py-0.5 rounded">Student, Course &rarr; Instructor</code></li>
+								<li><code class="text-xs font-mono bg-white/60 dark:bg-gray-700 px-1.5 py-0.5 rounded">Instructor &rarr; Course</code> (each instructor teaches only one course)</li>
+							</ul>
+						</div>
+						<div class="overflow-x-auto rounded-lg border border-red-200 dark:border-red-900/40">
+							<table class="w-full text-sm">
+								<thead class="bg-red-50 dark:bg-red-950/20"><tr><th class="text-left p-2.5 font-medium"><u>Student</u></th><th class="text-left p-2.5 font-medium"><u>Course</u></th><th class="text-left p-2.5 font-medium">Instructor</th></tr></thead>
+								<tbody class="divide-y divide-gray-100 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+									<tr><td class="p-2.5">Alice</td><td class="p-2.5">Databases</td><td class="p-2.5">Dr. Lee</td></tr>
+									<tr><td class="p-2.5">Bob</td><td class="p-2.5">Databases</td><td class="p-2.5">Dr. Lee</td></tr>
+									<tr><td class="p-2.5">Alice</td><td class="p-2.5">Networks</td><td class="p-2.5">Dr. Kim</td></tr>
+								</tbody>
+							</table>
+						</div>
+						<ul class="text-sm text-gray-700 dark:text-gray-300 list-disc pl-5 space-y-1">
+							<li>Candidate keys: {Student, Course} and {Student, Instructor}.</li>
+							<li><code class="text-xs font-mono bg-white/60 dark:bg-gray-800 px-1 py-0.5 rounded">Instructor &rarr; Course</code> &mdash; Instructor is <strong>not a superkey</strong>, yet it determines Course. <strong>Violates BCNF.</strong></li>
+							<li>It <em>doesn&rsquo;t</em> violate 3NF because Course is a <em>prime attribute</em> (part of a candidate key), and 3NF allows non-superkey determinants when the dependent is prime.</li>
+						</ul>
+
+						<p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mt-2">&#9989; Fixed &mdash; in BCNF</p>
+						<div class="grid gap-3 sm:grid-cols-2">
+							<div>
+								<p class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 mb-1">InstructorCourses</p>
+								<div class="overflow-x-auto rounded-lg border border-emerald-200 dark:border-emerald-900/40">
+									<table class="w-full text-sm">
+										<thead class="bg-emerald-50 dark:bg-emerald-950/20"><tr><th class="p-2 text-left font-medium"><u>Instructor</u></th><th class="p-2 text-left font-medium">Course</th></tr></thead>
+										<tbody class="divide-y divide-gray-100 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+											<tr><td class="p-2">Dr. Lee</td><td class="p-2">Databases</td></tr>
+											<tr><td class="p-2">Dr. Kim</td><td class="p-2">Networks</td></tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+							<div>
+								<p class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 mb-1">StudentInstructors</p>
+								<div class="overflow-x-auto rounded-lg border border-emerald-200 dark:border-emerald-900/40">
+									<table class="w-full text-sm">
+										<thead class="bg-emerald-50 dark:bg-emerald-950/20"><tr><th class="p-2 text-left font-medium"><u>Student</u></th><th class="p-2 text-left font-medium"><u>Instructor</u></th></tr></thead>
+										<tbody class="divide-y divide-gray-100 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+											<tr><td class="p-2">Alice</td><td class="p-2">Dr. Lee</td></tr>
+											<tr><td class="p-2">Bob</td><td class="p-2">Dr. Lee</td></tr>
+											<tr><td class="p-2">Alice</td><td class="p-2">Dr. Kim</td></tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+						<p class="text-sm text-gray-500 dark:text-gray-400"><em>Now every determinant in each table is a superkey.</em></p>
+
+						<div class="rounded-lg bg-emerald-100/60 dark:bg-emerald-900/20 p-3 mt-1">
+							<p class="text-sm text-gray-700 dark:text-gray-300"><strong>Quick test:</strong> For every FD, is the left side a superkey? If any FD has a non-superkey determinant &rarr; <span class="text-red-600 dark:text-red-400 font-semibold">fails BCNF</span>.</p>
+						</div>
+					</div>
+
+					<!-- ── 4NF ── -->
+					<div class="rounded-xl border border-emerald-100 dark:border-emerald-900/40 bg-emerald-50/50 dark:bg-emerald-950/20 p-4 space-y-3">
+						<h3 class="font-semibold text-emerald-700 dark:text-emerald-300 mb-1">Fourth Normal Form (4NF)</h3>
+						<p class="text-sm text-gray-700 dark:text-gray-300"><strong>Rule:</strong> Must be in BCNF, <strong>and</strong> no <strong>multivalued dependencies (MVDs)</strong>.</p>
+						<p class="text-sm text-gray-700 dark:text-gray-300">A <strong>multivalued dependency</strong> X &twoheadrightarrow; Y exists when one X value maps to a <em>set</em> of Y values <strong>independently</strong> of other attributes. Written X &twoheadrightarrow; Y.</p>
+
+						<p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">&#10060; Violates 4NF</p>
+						<div class="rounded-lg bg-gray-100 dark:bg-gray-800 p-3 mb-1">
+							<p class="text-sm text-gray-700 dark:text-gray-300"><em>Business rule:</em> A course can have multiple textbooks and multiple instructors, and those two sets are <strong>independent</strong> of each other.</p>
+						</div>
+						<div class="overflow-x-auto rounded-lg border border-red-200 dark:border-red-900/40">
+							<table class="w-full text-sm">
+								<thead class="bg-red-50 dark:bg-red-950/20"><tr><th class="text-left p-2.5 font-medium">Course</th><th class="text-left p-2.5 font-medium">Textbook</th><th class="text-left p-2.5 font-medium">Instructor</th></tr></thead>
+								<tbody class="divide-y divide-gray-100 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+									<tr><td class="p-2.5">Databases</td><td class="p-2.5">DB Fundamentals</td><td class="p-2.5">Dr. Lee</td></tr>
+									<tr><td class="p-2.5">Databases</td><td class="p-2.5">DB Fundamentals</td><td class="p-2.5">Dr. Kim</td></tr>
+									<tr><td class="p-2.5">Databases</td><td class="p-2.5">SQL Guide</td><td class="p-2.5">Dr. Lee</td></tr>
+									<tr><td class="p-2.5">Databases</td><td class="p-2.5">SQL Guide</td><td class="p-2.5">Dr. Kim</td></tr>
+								</tbody>
+							</table>
+						</div>
+						<ul class="text-sm text-gray-700 dark:text-gray-300 list-disc pl-5 space-y-1">
+							<li>Course &twoheadrightarrow; Textbook (the textbooks don&rsquo;t care which instructor)</li>
+							<li>Course &twoheadrightarrow; Instructor (the instructors don&rsquo;t care which textbook)</li>
+							<li>We&rsquo;re forced to list every combination &mdash; lots of <strong>redundancy</strong>.</li>
+						</ul>
+
+						<p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mt-2">&#9989; Fixed &mdash; in 4NF (split into two tables)</p>
+						<div class="grid gap-3 sm:grid-cols-2">
+							<div>
+								<p class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 mb-1">CourseTextbooks</p>
+								<div class="overflow-x-auto rounded-lg border border-emerald-200 dark:border-emerald-900/40">
+									<table class="w-full text-sm">
+										<thead class="bg-emerald-50 dark:bg-emerald-950/20"><tr><th class="p-2 text-left font-medium"><u>Course</u></th><th class="p-2 text-left font-medium"><u>Textbook</u></th></tr></thead>
+										<tbody class="divide-y divide-gray-100 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+											<tr><td class="p-2">Databases</td><td class="p-2">DB Fundamentals</td></tr>
+											<tr><td class="p-2">Databases</td><td class="p-2">SQL Guide</td></tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+							<div>
+								<p class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 mb-1">CourseInstructors</p>
+								<div class="overflow-x-auto rounded-lg border border-emerald-200 dark:border-emerald-900/40">
+									<table class="w-full text-sm">
+										<thead class="bg-emerald-50 dark:bg-emerald-950/20"><tr><th class="p-2 text-left font-medium"><u>Course</u></th><th class="p-2 text-left font-medium"><u>Instructor</u></th></tr></thead>
+										<tbody class="divide-y divide-gray-100 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+											<tr><td class="p-2">Databases</td><td class="p-2">Dr. Lee</td></tr>
+											<tr><td class="p-2">Databases</td><td class="p-2">Dr. Kim</td></tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+						<p class="text-sm text-gray-500 dark:text-gray-400"><em>Each independent set is now in its own table &mdash; no more forced cross-product rows.</em></p>
+
+						<div class="rounded-lg bg-emerald-100/60 dark:bg-emerald-900/20 p-3 mt-1">
+							<p class="text-sm text-gray-700 dark:text-gray-300"><strong>Quick test:</strong> Does a single table contain two independent multi-valued facts about the same key? If so &rarr; <span class="text-red-600 dark:text-red-400 font-semibold">fails 4NF</span>.</p>
+						</div>
+					</div>
+
+					<!-- ── Quick comparison table ── -->
+					<div>
+						<h3 class="font-semibold text-base mb-2">Normal Forms at a Glance</h3>
+						<div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
+							<table class="w-full text-sm">
+								<thead class="bg-gray-50 dark:bg-gray-800">
+									<tr><th class="text-left p-3 font-medium">NF</th><th class="text-left p-3 font-medium">Requires</th><th class="text-left p-3 font-medium">Eliminates</th><th class="text-left p-3 font-medium">Key Phrase</th></tr>
+								</thead>
+								<tbody class="divide-y divide-gray-100 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+									<tr><td class="p-3 font-semibold">1NF</td><td class="p-3">Atomic values, no repeating groups</td><td class="p-3">Lists in cells</td><td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">Atomic</span></td></tr>
+									<tr><td class="p-3 font-semibold">2NF</td><td class="p-3">1NF + no partial deps</td><td class="p-3">Partial dependencies</td><td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">Whole key</span></td></tr>
+									<tr><td class="p-3 font-semibold">3NF</td><td class="p-3">2NF + no transitive deps</td><td class="p-3">Transitive dependencies</td><td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300">Nothing but the key</span></td></tr>
+									<tr><td class="p-3 font-semibold">BCNF</td><td class="p-3">Every determinant is a superkey</td><td class="p-3">Non-superkey determinants</td><td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300">Superkey only</span></td></tr>
+									<tr><td class="p-3 font-semibold">4NF</td><td class="p-3">BCNF + no MVDs</td><td class="p-3">Multivalued dependencies</td><td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300">Independent facts apart</span></td></tr>
+								</tbody>
+							</table>
+						</div>
+						<p class="text-sm text-gray-500 dark:text-gray-400 mt-2">A handy mnemonic for 3NF: &ldquo;Every non-key attribute must depend on <strong>the key, the whole key, and nothing but the key</strong>.&rdquo;</p>
+					</div>
+
+					<!-- ── Dependency types summary ── -->
+					<div>
+						<h3 class="font-semibold text-base mb-2">Dependency Types Summary</h3>
+						<div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
+							<table class="w-full text-sm">
+								<thead class="bg-gray-50 dark:bg-gray-800"><tr><th class="text-left p-3 font-medium">Type</th><th class="text-left p-3 font-medium">Meaning</th><th class="text-left p-3 font-medium">Violates</th></tr></thead>
+								<tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+									<tr><td class="p-3 font-medium text-amber-600 dark:text-amber-400">Partial</td><td class="p-3 text-gray-600 dark:text-gray-400">Non-key attr depends on part of composite key</td><td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">2NF</span></td></tr>
+									<tr><td class="p-3 font-medium text-orange-600 dark:text-orange-400">Transitive</td><td class="p-3 text-gray-600 dark:text-gray-400">Non-key attr depends on another non-key attr</td><td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300">3NF</span></td></tr>
+									<tr><td class="p-3 font-medium text-red-600 dark:text-red-400">Multivalued</td><td class="p-3 text-gray-600 dark:text-gray-400">Attribute has multiple independent values</td><td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300">4NF</span></td></tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- ════════ SECTION: NORMALIZE ════════ -->
+		<section id="normalize" class="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden animate-fade-in">
+			<button onclick="toggleSection('norm-body', this)" class="section-toggle w-full flex items-center justify-between p-6 text-left hover:bg-gray-50 dark:hover:bg-gray-800/50 transition">
+				<div class="flex items-center gap-3">
+					<span class="flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 text-lg font-bold">&uarr;</span>
+					<div>
+						<h2 class="text-lg font-bold">How to Normalize a Table</h2>
+						<p class="text-sm text-gray-500 dark:text-gray-400">Step-by-step 1NF &rarr; 2NF &rarr; 3NF</p>
+					</div>
+				</div>
+				<svg class="chevron w-5 h-5 text-gray-400 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+			</button>
+			<div id="norm-body" class="collapsible-body open">
+				<div class="px-6 pb-6 space-y-3 border-t border-gray-100 dark:border-gray-800 pt-5 text-sm text-gray-700 dark:text-gray-300">
+					<p>Given a primary key and FDs, you should be able to:</p>
+					<ol class="list-decimal pl-5 space-y-1">
+						<li><strong>Convert to 1NF</strong> &mdash; remove repeating groups, make values atomic.</li>
+						<li><strong>Convert to 2NF</strong> &mdash; remove partial dependencies (split table by what depends on what).</li>
+						<li><strong>Convert to 3NF</strong> &mdash; remove transitive dependencies (move non-key &rarr; non-key into separate table).</li>
+					</ol>
+				</div>
+			</div>
+		</section>
+
+		<!-- ════════ SECTION: SQL ════════ -->
+		<section id="sql" class="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden animate-fade-in">
+			<button onclick="toggleSection('sql-body', this)" class="section-toggle w-full flex items-center justify-between p-6 text-left hover:bg-gray-50 dark:hover:bg-gray-800/50 transition">
+				<div class="flex items-center gap-3">
+					<span class="flex items-center justify-center w-10 h-10 rounded-xl bg-violet-100 dark:bg-violet-900/40 text-violet-600 dark:text-violet-400 text-lg font-bold">3</span>
+					<div>
+						<h2 class="text-lg font-bold">SQL Statements &amp; Subqueries</h2>
+						<p class="text-sm text-gray-500 dark:text-gray-400">Nested queries in SELECT, WHERE, HAVING</p>
+					</div>
+				</div>
+				<svg class="chevron w-5 h-5 text-gray-400 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+			</button>
+			<div id="sql-body" class="collapsible-body open">
+				<div class="px-6 pb-6 space-y-4 border-t border-gray-100 dark:border-gray-800 pt-5">
+					<div>
+						<h3 class="font-semibold text-base mb-2">Subqueries</h3>
+						<p class="text-sm text-gray-700 dark:text-gray-300 mb-3">A query inside another query. Can appear in SELECT, WHERE, HAVING, and more.</p>
+						<pre class="rounded-lg bg-gray-900 dark:bg-gray-950 text-gray-100 p-4 overflow-x-auto text-sm"><code><span class="text-gray-500">-- Subquery in WHERE</span>
+<span class="text-violet-400">SELECT</span> name
+<span class="text-violet-400">FROM</span> Students
+<span class="text-violet-400">WHERE</span> id <span class="text-violet-400">IN</span> (<span class="text-violet-400">SELECT</span> student_id <span class="text-violet-400">FROM</span> Enrollments);
+
+<span class="text-gray-500">-- Subquery with aggregate</span>
+<span class="text-violet-400">SELECT</span> *
+<span class="text-violet-400">FROM</span> Orders
+<span class="text-violet-400">WHERE</span> amount &gt; (<span class="text-violet-400">SELECT</span> <span class="text-amber-400">AVG</span>(amount) <span class="text-violet-400">FROM</span> Orders);
+
+<span class="text-gray-500">-- Subquery in HAVING</span>
+<span class="text-violet-400">SELECT</span> customer_id, <span class="text-amber-400">COUNT</span>(*)
+<span class="text-violet-400">FROM</span> Orders
+<span class="text-violet-400">GROUP BY</span> customer_id
+<span class="text-violet-400">HAVING</span> <span class="text-amber-400">COUNT</span>(*) &gt; (<span class="text-violet-400">SELECT</span> <span class="text-amber-400">AVG</span>(order_count) <span class="text-violet-400">FROM</span> CustomerStats);</code></pre>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- ════════ SECTION: SQL KEYWORDS ════════ -->
+		<section id="keywords" class="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden animate-fade-in">
+			<button onclick="toggleSection('kw-body', this)" class="section-toggle w-full flex items-center justify-between p-6 text-left hover:bg-gray-50 dark:hover:bg-gray-800/50 transition">
+				<div class="flex items-center gap-3">
+					<span class="flex items-center justify-center w-10 h-10 rounded-xl bg-violet-100 dark:bg-violet-900/40 text-violet-600 dark:text-violet-400 text-lg font-bold">&lt;/&gt;</span>
+					<div>
+						<h2 class="text-lg font-bold">SQL Keywords to Know</h2>
+						<p class="text-sm text-gray-500 dark:text-gray-400">HAVING, LIKE, IN, LIMIT, OFFSET</p>
+					</div>
+				</div>
+				<svg class="chevron w-5 h-5 text-gray-400 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+			</button>
+			<div id="kw-body" class="collapsible-body open">
+				<div class="px-6 pb-6 border-t border-gray-100 dark:border-gray-800 pt-5">
+					<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+						<div class="rounded-xl border border-gray-200 dark:border-gray-700 p-4 hover:shadow-md transition-shadow">
+							<code class="text-violet-600 dark:text-violet-400 font-bold text-sm">HAVING</code>
+							<p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Filters groups <em>after</em> GROUP BY.</p>
+							<p class="text-xs text-gray-400 mt-1 font-mono">HAVING COUNT(*) &gt; 5</p>
+						</div>
+						<div class="rounded-xl border border-gray-200 dark:border-gray-700 p-4 hover:shadow-md transition-shadow">
+							<code class="text-violet-600 dark:text-violet-400 font-bold text-sm">LIKE</code>
+							<p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Pattern matching. <strong>%</strong> = any chars, <strong>_</strong> = one char.</p>
+							<p class="text-xs text-gray-400 mt-1 font-mono">WHERE name LIKE 'A%'</p>
+						</div>
+						<div class="rounded-xl border border-gray-200 dark:border-gray-700 p-4 hover:shadow-md transition-shadow">
+							<code class="text-violet-600 dark:text-violet-400 font-bold text-sm">IN</code>
+							<p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Check membership in a set.</p>
+							<p class="text-xs text-gray-400 mt-1 font-mono">WHERE state IN ('GA','FL','AL')</p>
+						</div>
+						<div class="rounded-xl border border-gray-200 dark:border-gray-700 p-4 hover:shadow-md transition-shadow">
+							<code class="text-violet-600 dark:text-violet-400 font-bold text-sm">LIMIT</code>
+							<p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Restrict the number of rows returned.</p>
+							<p class="text-xs text-gray-400 mt-1 font-mono">LIMIT 10</p>
+						</div>
+						<div class="rounded-xl border border-gray-200 dark:border-gray-700 p-4 hover:shadow-md transition-shadow">
+							<code class="text-violet-600 dark:text-violet-400 font-bold text-sm">OFFSET</code>
+							<p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Skip rows before returning results.</p>
+							<p class="text-xs text-gray-400 mt-1 font-mono">LIMIT 10 OFFSET 20</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- ════════════ MINI QUIZ ════════════ -->
+		<section id="quiz" class="rounded-2xl border-2 border-indigo-200 dark:border-indigo-800/60 bg-gradient-to-br from-white to-indigo-50/50 dark:from-gray-900 dark:to-indigo-950/20 overflow-hidden animate-fade-in">
+			<div class="p-6 pb-4">
+				<div class="flex items-center gap-3 mb-1">
+					<span class="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white text-lg shadow-lg shadow-indigo-500/25">?</span>
+					<div>
+						<h2 class="text-lg font-bold">Mini Quiz</h2>
+						<p class="text-sm text-gray-500 dark:text-gray-400">Test yourself &mdash; 15 multiple-choice + 10 written. Answer all 25, then grade.</p>
+					</div>
+				</div>
+				<div class="mt-4 flex items-center gap-3">
+					<div class="flex-1 h-2 rounded-full bg-gray-200 dark:bg-gray-800 overflow-hidden">
+						<div id="quizProgress" class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-500 w-0"></div>
+					</div>
+					<span id="quizProgressText" class="text-xs font-medium text-gray-500 dark:text-gray-400 w-12 text-right">0 / 25</span>
+				</div>
+			</div>
+
+			<form id="quizForm" class="px-6 pb-6 space-y-4">
+				<fieldset class="quiz-q rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1">1) What does X &rarr; Y mean?</legend>
+					<div class="mt-2 space-y-1.5">
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q1" value="a" class="accent-indigo-600">X and Y are both candidate keys</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q1" value="b" class="accent-indigo-600">X functionally determines Y</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q1" value="c" class="accent-indigo-600">Y determines X only when null</label>
+					</div>
+				</fieldset>
+
+				<fieldset class="quiz-q rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1">2) A table in 2NF must be:</legend>
+					<div class="mt-2 space-y-1.5">
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q2" value="a" class="accent-indigo-600">In 1NF with no partial dependencies</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q2" value="b" class="accent-indigo-600">In 3NF with no transitive dependencies</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q2" value="c" class="accent-indigo-600">Only have one attribute in the key</label>
+					</div>
+				</fieldset>
+
+				<fieldset class="quiz-q rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1">3) Which dependency violates 3NF?</legend>
+					<div class="mt-2 space-y-1.5">
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q3" value="a" class="accent-indigo-600">Partial dependency</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q3" value="b" class="accent-indigo-600">Transitive dependency</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q3" value="c" class="accent-indigo-600">Functional dependency</label>
+					</div>
+				</fieldset>
+
+				<fieldset class="quiz-q rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1">4) BCNF requires that in X &rarr; Y:</legend>
+					<div class="mt-2 space-y-1.5">
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q4" value="a" class="accent-indigo-600">Y must be a candidate key</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q4" value="b" class="accent-indigo-600">X must be a superkey</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q4" value="c" class="accent-indigo-600">X and Y must both be prime attributes</label>
+					</div>
+				</fieldset>
+
+				<fieldset class="quiz-q rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1">5) Which SQL keyword filters grouped results?</legend>
+					<div class="mt-2 space-y-1.5">
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q5" value="a" class="accent-indigo-600">WHERE</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q5" value="b" class="accent-indigo-600">HAVING</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q5" value="c" class="accent-indigo-600">LIMIT</label>
+					</div>
+				</fieldset>
+
+				<fieldset class="quiz-q rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1">6) Which dependency type is tied to 4NF?</legend>
+					<div class="mt-2 space-y-1.5">
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q6" value="a" class="accent-indigo-600">Transitive dependency</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q6" value="b" class="accent-indigo-600">Partial dependency</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q6" value="c" class="accent-indigo-600">Multivalued dependency</label>
+					</div>
+				</fieldset>
+
+				<fieldset class="quiz-q rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1">7) What kind of exam is this?</legend>
+					<div class="mt-2 space-y-1.5">
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q7" value="a" class="accent-indigo-600">Open-book with devices allowed</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q7" value="b" class="accent-indigo-600">Closed-book, paper exam</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q7" value="c" class="accent-indigo-600">Online take-home exam</label>
+					</div>
+				</fieldset>
+
+				<fieldset class="quiz-q rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1">8) Which keyword is used for pattern matching?</legend>
+					<div class="mt-2 space-y-1.5">
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q8" value="a" class="accent-indigo-600">IN</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q8" value="b" class="accent-indigo-600">LIKE</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q8" value="c" class="accent-indigo-600">OFFSET</label>
+					</div>
+				</fieldset>
+
+				<fieldset class="quiz-q rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1">9) What is attribute closure ({X}<sup>+</sup>) used for?</legend>
+					<div class="mt-2 space-y-1.5">
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q9" value="a" class="accent-indigo-600">Finding all FDs in a database</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q9" value="b" class="accent-indigo-600">Computing all attributes determined by a set of attributes under given FDs</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q9" value="c" class="accent-indigo-600">Removing redundant tables from a schema</label>
+					</div>
+				</fieldset>
+
+				<fieldset class="quiz-q rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1">10) R(A, B, C, D) with FDs {A &rarr; B, B &rarr; C, A &rarr; D}. What is {A}<sup>+</sup>?</legend>
+					<div class="mt-2 space-y-1.5">
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q10" value="a" class="accent-indigo-600">{A, B}</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q10" value="b" class="accent-indigo-600">{A, B, C}</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q10" value="c" class="accent-indigo-600">{A, B, C, D}</label>
+					</div>
+				</fieldset>
+
+				<fieldset class="quiz-q rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1">11) A candidate key is:</legend>
+					<div class="mt-2 space-y-1.5">
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q11" value="a" class="accent-indigo-600">Any attribute that appears in an FD</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q11" value="b" class="accent-indigo-600">A minimal superkey &mdash; no proper subset is also a superkey</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q11" value="c" class="accent-indigo-600">The primary key chosen by the DBA</label>
+					</div>
+				</fieldset>
+
+				<fieldset class="quiz-q rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1">12) Which SQL clause combines rows from two tables based on a related column?</legend>
+					<div class="mt-2 space-y-1.5">
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q12" value="a" class="accent-indigo-600">UNION</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q12" value="b" class="accent-indigo-600">JOIN</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q12" value="c" class="accent-indigo-600">GROUP BY</label>
+					</div>
+				</fieldset>
+
+				<fieldset class="quiz-q rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1">13) A cell containing &ldquo;Math, Science&rdquo; violates which normal form?</legend>
+					<div class="mt-2 space-y-1.5">
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q13" value="a" class="accent-indigo-600">2NF</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q13" value="b" class="accent-indigo-600">3NF</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q13" value="c" class="accent-indigo-600">1NF</label>
+					</div>
+				</fieldset>
+
+				<fieldset class="quiz-q rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1">14) What does <code class="text-xs">SELECT COUNT(*) FROM Students WHERE GPA &gt; 3.0</code> return?</legend>
+					<div class="mt-2 space-y-1.5">
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q14" value="a" class="accent-indigo-600">All columns for students with GPA &gt; 3.0</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q14" value="b" class="accent-indigo-600">The number of students with GPA &gt; 3.0</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q14" value="c" class="accent-indigo-600">The average GPA of all students</label>
+					</div>
+				</fieldset>
+
+				<fieldset class="quiz-q rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1">15) In the FD A &rarr; B, if A is NOT a superkey, which normal form is violated?</legend>
+					<div class="mt-2 space-y-1.5">
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q15" value="a" class="accent-indigo-600">2NF</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q15" value="b" class="accent-indigo-600">3NF</label>
+						<label class="flex items-center gap-2 text-sm cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition"><input type="radio" name="q15" value="c" class="accent-indigo-600">BCNF</label>
+					</div>
+				</fieldset>
+
+				<!-- ── Written Questions ── -->
+				<div class="pt-2 pb-1">
+					<p class="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Written Questions &mdash; type your answer</p>
+				</div>
+
+				<fieldset class="quiz-q quiz-written rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1"><span class="inline-flex items-center gap-1.5">16) Define &ldquo;functional dependency&rdquo; in one or two sentences. <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 dark:bg-violet-900/40 text-violet-600 dark:text-violet-300">WRITTEN</span></span></legend>
+					<textarea name="q16" rows="3" class="w-full mt-2 p-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm font-mono text-gray-700 dark:text-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-y placeholder-gray-400" placeholder="Type your answer here&hellip;"></textarea>
+				</fieldset>
+
+				<fieldset class="quiz-q quiz-written rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1"><span class="inline-flex items-center gap-1.5">17) R(A, B, C, D) with FDs {AB &rarr; C, C &rarr; D, D &rarr; A}. Compute {A, B}<sup>+</sup>. Show your steps. <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 dark:bg-violet-900/40 text-violet-600 dark:text-violet-300">WRITTEN</span></span></legend>
+					<textarea name="q17" rows="3" class="w-full mt-2 p-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm font-mono text-gray-700 dark:text-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-y placeholder-gray-400" placeholder="Type your answer here&hellip;"></textarea>
+				</fieldset>
+
+				<fieldset class="quiz-q quiz-written rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1"><span class="inline-flex items-center gap-1.5">18) Write a SQL query to select all columns from a <code class="text-xs">Students</code> table where GPA &gt; 3.5. <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 dark:bg-violet-900/40 text-violet-600 dark:text-violet-300">WRITTEN</span></span></legend>
+					<textarea name="q18" rows="2" class="w-full mt-2 p-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm font-mono text-gray-700 dark:text-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-y placeholder-gray-400" placeholder="SELECT &hellip;"></textarea>
+				</fieldset>
+
+				<fieldset class="quiz-q quiz-written rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1"><span class="inline-flex items-center gap-1.5">19) Explain the difference between WHERE and HAVING in SQL. <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 dark:bg-violet-900/40 text-violet-600 dark:text-violet-300">WRITTEN</span></span></legend>
+					<textarea name="q19" rows="3" class="w-full mt-2 p-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm font-mono text-gray-700 dark:text-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-y placeholder-gray-400" placeholder="Type your answer here&hellip;"></textarea>
+				</fieldset>
+
+				<fieldset class="quiz-q quiz-written rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1"><span class="inline-flex items-center gap-1.5">20) R(A, B, C) with FDs {A &rarr; B, B &rarr; C}. List all candidate keys. <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 dark:bg-violet-900/40 text-violet-600 dark:text-violet-300">WRITTEN</span></span></legend>
+					<textarea name="q20" rows="2" class="w-full mt-2 p-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm font-mono text-gray-700 dark:text-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-y placeholder-gray-400" placeholder="Type your answer here&hellip;"></textarea>
+				</fieldset>
+
+				<fieldset class="quiz-q quiz-written rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1"><span class="inline-flex items-center gap-1.5">21) Write a SQL query using INNER JOIN to get OrderID and CustomerName from <code class="text-xs">Orders</code> and <code class="text-xs">Customers</code> tables, joined on CustomerID. <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 dark:bg-violet-900/40 text-violet-600 dark:text-violet-300">WRITTEN</span></span></legend>
+					<textarea name="q21" rows="3" class="w-full mt-2 p-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm font-mono text-gray-700 dark:text-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-y placeholder-gray-400" placeholder="SELECT &hellip;"></textarea>
+				</fieldset>
+
+				<fieldset class="quiz-q quiz-written rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1"><span class="inline-flex items-center gap-1.5">22) What is a transitive dependency? Give a brief example. <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 dark:bg-violet-900/40 text-violet-600 dark:text-violet-300">WRITTEN</span></span></legend>
+					<textarea name="q22" rows="3" class="w-full mt-2 p-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm font-mono text-gray-700 dark:text-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-y placeholder-gray-400" placeholder="Type your answer here&hellip;"></textarea>
+				</fieldset>
+
+				<fieldset class="quiz-q quiz-written rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1"><span class="inline-flex items-center gap-1.5">23) R(Student, Course, Instructor) with FDs {Student, Course &rarr; Instructor} and {Instructor &rarr; Course}. Explain why this is in 3NF but not BCNF. <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 dark:bg-violet-900/40 text-violet-600 dark:text-violet-300">WRITTEN</span></span></legend>
+					<textarea name="q23" rows="4" class="w-full mt-2 p-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm font-mono text-gray-700 dark:text-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-y placeholder-gray-400" placeholder="Type your answer here&hellip;"></textarea>
+				</fieldset>
+
+				<fieldset class="quiz-q quiz-written rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1"><span class="inline-flex items-center gap-1.5">24) Write SQL to find department names with more than 5 employees. Tables: <code class="text-xs">Employees(EmpID, DeptID)</code>, <code class="text-xs">Departments(DeptID, DeptName)</code>. <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 dark:bg-violet-900/40 text-violet-600 dark:text-violet-300">WRITTEN</span></span></legend>
+					<textarea name="q24" rows="3" class="w-full mt-2 p-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm font-mono text-gray-700 dark:text-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-y placeholder-gray-400" placeholder="SELECT &hellip;"></textarea>
+				</fieldset>
+
+				<fieldset class="quiz-q quiz-written rounded-xl border border-gray-200 dark:border-gray-700 p-4 transition-all duration-300">
+					<legend class="text-sm font-semibold px-1"><span class="inline-flex items-center gap-1.5">25) A table has columns (CourseID, Textbook, Instructor) where courses have multiple independent textbooks and instructors. What normal form does this violate, and how would you fix it? <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 dark:bg-violet-900/40 text-violet-600 dark:text-violet-300">WRITTEN</span></span></legend>
+					<textarea name="q25" rows="4" class="w-full mt-2 p-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm font-mono text-gray-700 dark:text-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-y placeholder-gray-400" placeholder="Type your answer here&hellip;"></textarea>
+				</fieldset>
+
+				<div class="flex flex-wrap gap-3 pt-2">
+					<button type="button" id="gradeBtn" class="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-medium px-5 py-2.5 rounded-xl shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 transition-all duration-200">
+						<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+						Grade Quiz
+					</button>
+					<button type="reset" id="resetBtn" class="inline-flex items-center gap-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-medium px-5 py-2.5 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition">Reset</button>
+				</div>
+			</form>
+
+			<div id="quizResult" class="hidden mx-6 mb-6 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-5 animate-slide-up">
+				<div class="flex items-center gap-3 mb-3">
+					<div id="scoreRing" class="relative flex items-center justify-center w-16 h-16 rounded-full border-4 border-indigo-500">
+						<span id="scoreNum" class="text-xl font-bold text-indigo-600 dark:text-indigo-400"></span>
+					</div>
+					<div>
+						<p id="scoreText" class="font-bold text-lg"></p>
+						<p id="scoreMsg" class="text-sm text-gray-500 dark:text-gray-400"></p>
+					</div>
+				</div>
+				<ul id="feedbackList" class="space-y-2 text-sm"></ul>
+			</div>
+		</section>
+
+		<footer class="text-center text-sm text-gray-400 dark:text-gray-600 py-8">
+			<p>Retake the quiz after each review round. Aim for 15/15 MC + solid written answers before test day.</p>
+		</footer>
+	</main>
+</div>
+
+<!-- Back to top -->
+<button id="backToTop" title="Back to top" class="no-print fixed bottom-6 right-6 z-40 hidden items-center justify-center w-10 h-10 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-lg hover:shadow-xl transition-all duration-200 hover:-translate-y-0.5">
+	<svg class="w-4 h-4 text-gray-600 dark:text-gray-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+</button>
+
+<script src="app.js"></script>
+</body>
+</html>
+
